@@ -100,3 +100,7 @@ path = "multi-language-translation/main.rs"
 [[bin]]
 name = "multi-agent-debate"
 path = "multi-agent-debate/main.rs"
+
+[[bin]]
+name = "system-reminders"
+path = "system-reminders/main.rs"

@@ -1,3 +1,4 @@
+pub mod task_tools;
 use swarm_ai::ollama::{OllamaClient, OllamaConfig};
 
 pub fn ollama() -> Result<(OllamaClient, String), String> {
