@@ -161,3 +161,7 @@ path = "reliability-substrate/main.rs"
 [[bin]]
 name = "governance-substrate"
 path = "governance-substrate/main.rs"
+
+[[bin]]
+name = "anthropic-batch"
+path = "anthropic-batch/main.rs"
