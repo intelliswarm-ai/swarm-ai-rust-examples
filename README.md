@@ -36,3 +36,7 @@ research, hierarchical synthesis, and iterative review.
 ```sh
 cargo run --bin yaml-workflow-definition -- "agent frameworks" yaml-workflow-definition/composite.yaml
 ```
+
+Set `SWARM_SESSION_DB` to a SQLite file when running
+`conversation-memory-persistence` to archive each agent's prompt and answer.
+The agents can use the `session_search` tool to recall ranked excerpts across runs.
