@@ -152,3 +152,7 @@ path = "citation-required-pipeline/main.rs"
 [[bin]]
 name = "evidence-pack-attestation"
 path = "evidence-pack-attestation/main.rs"
+
+[[bin]]
+name = "reliability-substrate"
+path = "reliability-substrate/main.rs"

@@ -36,6 +36,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Compare Ollama and Anthropic on the same prompt (requires `ANTHROPIC_API_KEY`, optional `ANTHROPIC_MODEL`) | `cargo run --bin llm-client-spi` |
 | Check numeric claims against a cited synthetic filing (Anthropic) | `cargo run --bin citation-required-pipeline` |
 | Generate and verify a signed evidence pack offline | `cargo run --bin evidence-pack-attestation` |
+| Exercise error classification, loop detection, circuit breaking, and tool grouping offline | `cargo run --bin reliability-substrate` |
 | Train and restore two approval buckets in a seeded offline simulation | `cargo run --bin bandit-learning` |
 | Learn from simulated policy approvals across runs | `cargo run --bin self-improving-plan-loop` |
 | Audit a simulated deployment and ask the replanner for recovery steps | `cargo run --bin evolving-plan-loop` |
