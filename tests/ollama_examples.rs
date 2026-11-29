@@ -9,14 +9,20 @@ use std::{
     time::{Duration, Instant},
 };
 
-fn reply(stream: TcpStream, body: &str, stall: bool) -> Value {
+fn reply(stream: TcpStream, body: &str, stall: bool, native: bool) -> Value {
     stream
         .set_read_timeout(Some(Duration::from_secs(5)))
         .unwrap();
     let mut reader = BufReader::new(stream);
     let mut header = String::new();
     reader.read_line(&mut header).unwrap();
-    assert!(header.starts_with("POST /api/chat "));
+    let route = if native {
+        "POST /v1/messages "
+    } else {
+        "POST /api/chat "
+    };
+    assert!(header.starts_with(route));
+    let mut authenticated = false;
     let mut length = 0;
     loop {
         header.clear();
@@ -25,11 +31,15 @@ fn reply(stream: TcpStream, body: &str, stall: bool) -> Value {
             break;
         }
         if let Some((key, value)) = header.split_once(':') {
+            if key.eq_ignore_ascii_case("x-api-key") {
+                authenticated = value.trim() == "fixture-key";
+            }
             if key.eq_ignore_ascii_case("content-length") {
                 length = value.trim().parse().unwrap();
             }
         }
     }
+    assert_eq!(authenticated, native);
     let mut bytes = vec![0; length];
     reader.read_exact(&mut bytes).unwrap();
     let request = serde_json::from_slice(&bytes).unwrap();
@@ -78,6 +88,7 @@ fn run_configured(
 ) -> (Vec<Value>, String) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     listener.set_nonblocking(true).unwrap();
+    let fixture_url = format!("http://{}", listener.local_addr().unwrap());
     let child = Command::new(bin)
         .args(args)
         .envs(env.iter().copied())
@@ -85,6 +96,9 @@ fn run_configured(
             "OLLAMA_BASE_URL",
             format!("http://{}", listener.local_addr().unwrap()),
         )
+        .env("ANTHROPIC_BASE_URL", &fixture_url)
+        .env("ANTHROPIC_API_KEY", "fixture-key")
+        .env("ANTHROPIC_MODEL", "native-fixture")
         .env("OLLAMA_MODEL", "fixture")
         .env("NO_PROXY", "127.0.0.1")
         .env_remove("OLLAMA_NUM_CTX")
@@ -110,7 +124,13 @@ fn run_configured(
                 Err(e) => panic!("example did not connect: {e}"),
             }
         };
-        requests.push(reply(stream, &response, stall_at == Some(requests.len())));
+        let native = bin == env!("CARGO_BIN_EXE_llm-client-spi") && requests.len() == 1;
+        requests.push(reply(
+            stream,
+            &response,
+            stall_at == Some(requests.len()),
+            native,
+        ));
     }
     drop(listener);
     let output = child.wait_with_output().unwrap();
@@ -888,4 +908,28 @@ fn release_planning_passes_user_decisions_back_to_model() {
         );
     }
     assert!(out.contains("Deploy release/v2.0 to production"));
+}
+
+#[test]
+fn spi_sends_the_same_task_to_two_providers_and_reports_native_usage() {
+    let remote = json!({"type":"message","model":"native-fixture","stop_reason":"end_turn","content":[{"type":"text","text":"Native response"}],"usage":{"input_tokens":21,"output_tokens":8}});
+    let (requests, out) = run(
+        env!("CARGO_BIN_EXE_llm-client-spi"),
+        vec![answer("Baseline"), remote.to_string()],
+        &std::env::temp_dir(),
+    );
+    assert_eq!(
+        requests[0]["messages"][0]["content"],
+        requests[1]["system"][0]["text"]
+    );
+    assert_eq!(
+        requests[0]["messages"][1]["content"],
+        requests[1]["messages"][0]["content"][0]["text"]
+    );
+    assert_eq!(requests[1]["model"], "native-fixture");
+    assert!(
+        out.contains("21 input / 8 output tokens")
+            && out.contains("Native response")
+            && out.contains("Baseline")
+    );
 }

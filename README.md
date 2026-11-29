@@ -26,6 +26,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Discover tools by keyword in a 15-entry catalog | `cargo run --bin tool-search` |
 | Discover, load and invoke tools across conversation turns | `cargo run --bin deferred-tool-loading` |
 | Gather deployment decisions with option and freeform questions | `cargo run --bin ask-user-question` |
+| Compare Ollama and Anthropic on the same prompt (requires `ANTHROPIC_API_KEY`, optional `ANTHROPIC_MODEL`) | `cargo run --bin llm-client-spi` |
 | Train and restore two approval buckets in a seeded offline simulation | `cargo run --bin bandit-learning` |
 | Learn from simulated policy approvals across runs | `cargo run --bin self-improving-plan-loop` |
 | Audit a simulated deployment and ask the replanner for recovery steps | `cargo run --bin evolving-plan-loop` |

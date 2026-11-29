@@ -116,3 +116,7 @@ path = "deferred-tool-loading/main.rs"
 [[bin]]
 name = "ask-user-question"
 path = "ask-user-question/main.rs"
+
+[[bin]]
+name = "llm-client-spi"
+path = "llm-client-spi/main.rs"
