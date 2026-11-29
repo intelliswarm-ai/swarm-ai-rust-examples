@@ -775,3 +775,34 @@ fn yaml_graphs_update_counters_append_transcripts_and_select_specialists() {
             .contains("login help"));
     }
 }
+
+#[test]
+fn discovery_exposes_only_search_and_returns_ranked_tool_summaries() {
+    let mut replies = Vec::new();
+    for (query, name) in [
+        ("CSV", "csv_analysis"),
+        ("dates", "date_diff"),
+        ("arithmetic", "calculator"),
+    ] {
+        replies.push(json!({"message":{"role":"assistant","content":"","tool_calls":[{"function":{"name":"tool_search","arguments":{"query":query,"maxResults":3}}}]},"done":true}).to_string());
+        replies.push(answer(name));
+    }
+    let (req, _) = run(
+        env!("CARGO_BIN_EXE_tool-search"),
+        replies,
+        &std::env::temp_dir(),
+    );
+    for (pair, name) in req
+        .chunks_exact(2)
+        .zip(["csv_analysis", "date_diff", "calculator"])
+    {
+        assert!(pair
+            .iter()
+            .all(|r| r["tools"].as_array().unwrap().len() == 1
+                && r["tools"][0]["function"]["name"] == "tool_search"));
+        let result = pair[1]["messages"].as_array().unwrap().last().unwrap()["content"]
+            .as_str()
+            .unwrap();
+        assert!(result.contains(name) && result.contains("args:"));
+    }
+}

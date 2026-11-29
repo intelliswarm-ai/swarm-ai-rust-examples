@@ -1,0 +1,146 @@
+[
+  {
+    "name": "calculator",
+    "description": "Perform exact arithmetic on a math expression.",
+    "keywords": [
+      "math",
+      "arithmetic",
+      "compute"
+    ],
+    "schemaSummary": "args: expression (string)"
+  },
+  {
+    "name": "statistics",
+    "description": "Compute mean, median, stddev, and variance over a numeric array.",
+    "keywords": [
+      "math",
+      "stats",
+      "analytics"
+    ],
+    "schemaSummary": "args: data (array<number>)"
+  },
+  {
+    "name": "unit_convert",
+    "description": "Convert a value between units (e.g. miles -> km, F -> C).",
+    "keywords": [
+      "conversion",
+      "units"
+    ],
+    "schemaSummary": "args: value (number), from (string), to (string)"
+  },
+  {
+    "name": "file_read",
+    "description": "Read the full contents of a file from disk.",
+    "keywords": [
+      "filesystem",
+      "io"
+    ],
+    "schemaSummary": "args: path (string)"
+  },
+  {
+    "name": "file_write",
+    "description": "Write content to a file on disk (overwrites if exists).",
+    "keywords": [
+      "filesystem",
+      "io"
+    ],
+    "schemaSummary": "args: path (string), content (string)"
+  },
+  {
+    "name": "directory_list",
+    "description": "List files in a directory.",
+    "keywords": [
+      "filesystem",
+      "io"
+    ],
+    "schemaSummary": "args: path (string)"
+  },
+  {
+    "name": "web_search",
+    "description": "Search the web for a query and return result titles + URLs.",
+    "keywords": [
+      "internet",
+      "google",
+      "search"
+    ],
+    "schemaSummary": "args: query (string)"
+  },
+  {
+    "name": "web_fetch",
+    "description": "Fetch the contents of a URL as plain text.",
+    "keywords": [
+      "internet",
+      "http"
+    ],
+    "schemaSummary": "args: url (string)"
+  },
+  {
+    "name": "wikipedia",
+    "description": "Search Wikipedia for an article and return its summary.",
+    "keywords": [
+      "internet",
+      "encyclopedia",
+      "research"
+    ],
+    "schemaSummary": "args: topic (string)"
+  },
+  {
+    "name": "current_time",
+    "description": "Get the current wall-clock time in a given timezone.",
+    "keywords": [
+      "clock",
+      "datetime"
+    ],
+    "schemaSummary": "args: timezone (string)"
+  },
+  {
+    "name": "date_diff",
+    "description": "Compute the difference between two dates in days.",
+    "keywords": [
+      "clock",
+      "datetime",
+      "math"
+    ],
+    "schemaSummary": "args: from (string), to (string)"
+  },
+  {
+    "name": "json_transform",
+    "description": "Apply a JSONPath transformation to a JSON document.",
+    "keywords": [
+      "json",
+      "jsonpath",
+      "structured"
+    ],
+    "schemaSummary": "args: document (string), path (string)"
+  },
+  {
+    "name": "csv_analysis",
+    "description": "Profile a CSV file: column types, row count, top values per column.",
+    "keywords": [
+      "csv",
+      "data",
+      "analytics"
+    ],
+    "schemaSummary": "args: path (string)"
+  },
+  {
+    "name": "xml_parse",
+    "description": "Parse an XML document and run an XPath query against it.",
+    "keywords": [
+      "xml",
+      "xpath",
+      "structured"
+    ],
+    "schemaSummary": "args: document (string), xpath (string)"
+  },
+  {
+    "name": "yaml_load",
+    "description": "Load a YAML document into a structured map.",
+    "keywords": [
+      "yaml",
+      "structured",
+      "config"
+    ],
+    "schemaSummary": "args: document (string)"
+  }
+]

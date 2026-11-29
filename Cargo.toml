@@ -104,3 +104,7 @@ path = "multi-agent-debate/main.rs"
 [[bin]]
 name = "system-reminders"
 path = "system-reminders/main.rs"
+
+[[bin]]
+name = "tool-search"
+path = "tool-search/main.rs"
