@@ -37,6 +37,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Check numeric claims against a cited synthetic filing (Anthropic) | `cargo run --bin citation-required-pipeline` |
 | Generate and verify a signed evidence pack offline | `cargo run --bin evidence-pack-attestation` |
 | Exercise error classification, loop detection, circuit breaking, and tool grouping offline | `cargo run --bin reliability-substrate` |
+| Check prompt redaction, settings precedence and tool risk tiers offline | `cargo run --bin governance-substrate` |
 | Train and restore two approval buckets in a seeded offline simulation | `cargo run --bin bandit-learning` |
 | Learn from simulated policy approvals across runs | `cargo run --bin self-improving-plan-loop` |
 | Audit a simulated deployment and ask the replanner for recovery steps | `cargo run --bin evolving-plan-loop` |

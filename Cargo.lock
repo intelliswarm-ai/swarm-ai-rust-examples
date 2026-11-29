@@ -1413,6 +1413,7 @@ version = "0.1.0"
 dependencies = [
  "jiff",
  "rand 0.9.5",
+ "regex",
  "schemars",
  "serde",
  "serde_json",
