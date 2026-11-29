@@ -92,3 +92,7 @@ path = "typed-message-history/main.rs"
 [[bin]]
 name = "customer-support-routing"
 path = "customer-support-routing/main.rs"
+
+[[bin]]
+name = "multi-language-translation"
+path = "multi-language-translation/main.rs"

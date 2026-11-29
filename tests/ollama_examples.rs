@@ -626,3 +626,63 @@ fn billing_specialist_fetches_mock_account_before_qa() {
     );
     assert!(out.contains("classify -> billing -> satisfaction"));
 }
+
+#[test]
+fn multilingual_report_preserves_independent_regions_and_hands_all_outputs_to_review() {
+    let dir = std::env::temp_dir().join(format!("swarm-multilingual-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let bin = env!("CARGO_BIN_EXE_multi-language-translation");
+    let (req, out) = run_with_args(
+        bin,
+        [
+            "English findings",
+            "hallazgos españoles",
+            "résultats français",
+            "Combined findings",
+            "## Outliers and Specific Examples",
+        ]
+        .map(answer)
+        .to_vec(),
+        &dir,
+        None,
+        &["climate policy"],
+    );
+    assert!(req.iter().all(|r| r["stream"] == true));
+    assert!(!req[1]["messages"].to_string().contains("English findings"));
+    for msg in &req[3..] {
+        for finding in [
+            "English findings",
+            "hallazgos españoles",
+            "résultats français",
+        ] {
+            assert!(msg["messages"].to_string().contains(finding));
+        }
+    }
+    assert!(req[4]["messages"].to_string().contains("Combined findings"));
+    assert!(out.contains("## Outliers and Specific Examples"));
+    assert_eq!(
+        fs::read_to_string(dir.join("output/multi_language_synthesis.md")).unwrap(),
+        "Combined findings"
+    );
+    assert_eq!(
+        fs::read_to_string(dir.join("output/multi_language_outliers.md")).unwrap(),
+        "## Outliers and Specific Examples"
+    );
+    let (req, _) = run_with_args(
+        bin,
+        vec![answer("Analisi regionale"), answer("Rapporto finale")],
+        &dir,
+        None,
+        &["--language", "Italian", "climate policy"],
+    );
+    assert!(req.iter().all(|r| r["messages"][0]["content"]
+        .as_str()
+        .unwrap()
+        .contains("Write your response in Italian")));
+    assert!(req[1]["messages"].to_string().contains("Analisi regionale"));
+    assert_eq!(
+        fs::read_to_string(dir.join("output/multilanguage_report.md")).unwrap(),
+        "Rapporto finale"
+    );
+    fs::remove_dir_all(dir).unwrap();
+}

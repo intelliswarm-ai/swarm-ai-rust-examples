@@ -20,6 +20,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Wait for external canary metrics and resume the model with the payload | `cargo run --bin wait-for-signal` |
 | Inspect calculator and time calls in a typed transcript | `cargo run --bin typed-message-history` |
 | Route a support ticket to a specialist and escalate after quality review | `cargo run --bin customer-support-routing -- "My login stopped working"` |
+| Compare English, Spanish and French regional analyses in an English synthesis | `cargo run --bin multi-language-translation -- "climate policy"` |
 | Train and restore two approval buckets in a seeded offline simulation | `cargo run --bin bandit-learning` |
 | Learn from simulated policy approvals across runs | `cargo run --bin self-improving-plan-loop` |
 | Audit a simulated deployment and ask the replanner for recovery steps | `cargo run --bin evolving-plan-loop` |
@@ -65,3 +66,7 @@ To release the process while the canary is pending, run
 ID and resume in a new process with
 `cargo run --bin wait-for-signal -- --resume waits.sqlite WAIT_ID "p99=42ms, healthy"`.
 The stored transcript includes the original system prompt, tool calls, and replies.
+
+The multilingual example streams five agents in sequence and writes the synthesis
+and the outlier review under `output/`. Use `--language Italian "climate policy"`
+to run its two-agent YAML workflow and write `output/multilanguage_report.md`.

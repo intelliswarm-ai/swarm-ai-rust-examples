@@ -1,0 +1,34 @@
+swarm:
+  name: "MultilanguageWorkflow"
+  process: SEQUENTIAL
+  language: "{{language}}"
+
+  agents:
+    analyst:
+      role: "Multilingual Analyst"
+      goal: "Analyze {{topic}} and produce findings in {{language}}"
+      backstory: >
+        You are a multilingual analyst fluent in multiple languages. You produce
+        analysis in the requested language while maintaining analytical rigor.
+      temperature: 0.3
+
+    writer:
+      role: "Multilingual Report Writer"
+      goal: "Write a comprehensive report in {{language}} based on the analysis findings"
+      backstory: >
+        You are a multilingual writer who produces polished reports in any
+        requested language.
+      temperature: 0.4
+
+  tasks:
+    analyze:
+      description: "Analyze {{topic}} in {{language}}"
+      expectedOutput: "Detailed analysis in {{language}}"
+      agent: analyst
+
+    report:
+      description: "Write a final report in {{language}} based on the analysis"
+      agent: writer
+      dependsOn:
+        - analyze
+      outputFormat: MARKDOWN

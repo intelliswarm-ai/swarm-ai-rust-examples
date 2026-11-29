@@ -15,9 +15,20 @@ pub fn stream_prose(
     role: &str,
     prompt: String,
 ) -> Result<String, String> {
+    stream_prose_at_temperature(client, model, role, prompt, None)
+}
+
+pub fn stream_prose_at_temperature(
+    client: &dyn swarm_ai::llm::StreamingLlmClient,
+    model: &str,
+    role: &str,
+    prompt: String,
+    temperature: Option<f64>,
+) -> Result<String, String> {
     use swarm_ai::llm::{ChatRequest, Message, Role};
     let request = ChatRequest {
         model: model.into(),
+        temperature,
         messages: vec![
             Message::text(Role::System, role),
             Message::text(Role::User, prompt),
