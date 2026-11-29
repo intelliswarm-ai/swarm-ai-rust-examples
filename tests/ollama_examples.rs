@@ -806,3 +806,47 @@ fn discovery_exposes_only_search_and_returns_ranked_tool_summaries() {
         assert!(result.contains(name) && result.contains("args:"));
     }
 }
+
+#[test]
+fn deferred_loading_materializes_only_requested_tools_between_turns() {
+    let call = |name: &str, args: Value| {
+        json!({"message":{"role":"assistant","content":"","tool_calls":[{"function":{"name":name,"arguments":args}}]},"done":true}).to_string()
+    };
+    let (requests, out) = run_with_args(
+        env!("CARGO_BIN_EXE_deferred-tool-loading"),
+        vec![
+            call("tool_search", json!({"query":"math"})),
+            call("tool_load", json!({"name":"calculator"})),
+            answer("Waiting for calculator"),
+            call("calculator", json!({"expression":"12 + 12"})),
+            answer("24"),
+        ],
+        &std::env::temp_dir(),
+        None,
+        &["Add 12 and 12"],
+    );
+    for (i, request) in requests.iter().enumerate() {
+        let names: Vec<_> = request["tools"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|t| t["function"]["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            names,
+            if i < 3 {
+                vec!["tool_search", "tool_load"]
+            } else {
+                vec!["tool_search", "tool_load", "calculator"]
+            }
+        );
+    }
+    assert!(requests[3]["messages"]
+        .to_string()
+        .contains("Loaded since last turn: calculator"));
+    assert_eq!(
+        requests[4]["messages"].as_array().unwrap().last().unwrap()["content"],
+        "24"
+    );
+    assert_eq!(out.trim(), "24");
+}

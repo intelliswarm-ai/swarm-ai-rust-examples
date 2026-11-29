@@ -1,0 +1,79 @@
+[
+  {
+    "name": "calculator",
+    "description": "Evaluate a math expression with full precision.",
+    "keywords": [
+      "math",
+      "arithmetic",
+      "compute"
+    ],
+    "schemaSummary": "args: expression (string)"
+  },
+  {
+    "name": "current_time",
+    "description": "Get the current wall-clock time in a given IANA timezone.",
+    "keywords": [
+      "clock",
+      "datetime",
+      "now"
+    ],
+    "schemaSummary": "args: zone (string, e.g. UTC, Europe/Paris)"
+  },
+  {
+    "name": "weather_lookup",
+    "description": "Look up the current weather for a city.",
+    "keywords": [
+      "weather",
+      "forecast",
+      "temperature"
+    ],
+    "schemaSummary": "args: city (string)"
+  },
+  {
+    "name": "currency_convert",
+    "description": "Convert an amount between two currencies.",
+    "keywords": [
+      "currency",
+      "fx",
+      "exchange"
+    ],
+    "schemaSummary": "args: amount (number), from (string), to (string)"
+  },
+  {
+    "name": "translate",
+    "description": "Translate text to a target language.",
+    "keywords": [
+      "translation",
+      "i18n"
+    ],
+    "schemaSummary": "args: text (string), to (string)"
+  },
+  {
+    "name": "html_extract",
+    "description": "Extract text from an HTML document at a CSS selector.",
+    "keywords": [
+      "html",
+      "scrape",
+      "css"
+    ],
+    "schemaSummary": "args: html (string), selector (string)"
+  },
+  {
+    "name": "base64_encode",
+    "description": "Base64-encode a string.",
+    "keywords": [
+      "encoding",
+      "binary"
+    ],
+    "schemaSummary": "args: text (string)"
+  },
+  {
+    "name": "uuid_generate",
+    "description": "Generate a random UUID.",
+    "keywords": [
+      "identifier",
+      "uuid"
+    ],
+    "schemaSummary": "args: none"
+  }
+]

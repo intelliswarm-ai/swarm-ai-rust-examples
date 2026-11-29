@@ -24,6 +24,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Stream three rounds of debate and score the full transcript | `cargo run --bin multi-agent-debate -- "Libraries should lend tools"` |
 | Guide a three-turn task plan with queued reminders | `cargo run --bin system-reminders` |
 | Discover tools by keyword in a 15-entry catalog | `cargo run --bin tool-search` |
+| Discover, load and invoke tools across conversation turns | `cargo run --bin deferred-tool-loading` |
 | Train and restore two approval buckets in a seeded offline simulation | `cargo run --bin bandit-learning` |
 | Learn from simulated policy approvals across runs | `cargo run --bin self-improving-plan-loop` |
 | Audit a simulated deployment and ask the replanner for recovery steps | `cargo run --bin evolving-plan-loop` |

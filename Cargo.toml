@@ -108,3 +108,7 @@ path = "system-reminders/main.rs"
 [[bin]]
 name = "tool-search"
 path = "tool-search/main.rs"
+
+[[bin]]
+name = "deferred-tool-loading"
+path = "deferred-tool-loading/main.rs"
