@@ -5,6 +5,7 @@ use swarm_ai::{
     mutation::{MutationPlan, PlanAwareMutationGuard, Verdict, POLICY_ACTOR},
     plan::{EvolvingPlan, PlanChannel, PlanEntry, Risk, Status},
     replan::{model_amendments, ReplanContext, ReplannerLoop},
+    subagent::{SubagentSpawner, SubagentSpec},
 };
 use swarm_ai_rust_examples::ollama;
 
@@ -17,6 +18,7 @@ fn approval(plan: &EvolvingPlan, entry: &PlanEntry) -> Decision {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (client, model) = ollama()?;
+    let auditors = SubagentSpawner::new(Arc::new(client), model);
     let mut channel = PlanChannel::default();
     let learned = Arc::new(Mutex::new(BanditApprovalPolicy::default()));
     channel.attach_trainer(
@@ -63,20 +65,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let id = &decision.correlation_id;
         if step == "promote_prod" {
-            let agent=ModelAgent::new(&client,&model,"Audit this simulated production promotion. End with one verdict on its own line: PROCEED, HOLD, or ROLLBACK.");
-            let report=agent.run("The build, tests and canary passed. Production has elevated latency and a tight error budget. Assess the risk.")?.text;
-            let mut entry = guard.channel.plan().by_id(id).unwrap().clone();
-            entry
-                .metadata
-                .insert("auditorVerdict".into(), report.clone().into());
-            guard.channel.append(entry)?;
+            let mut spec=SubagentSpec::new("The build, tests and canary passed. Production has elevated latency and a tight error budget. Assess the risk.");
+            spec.kind = "auditor".into();
+            spec.system_prompt="Audit this simulated production promotion. End with one verdict on its own line: PROCEED, HOLD, or ROLLBACK.".into();
+            spec.attach_to = Some(id.clone());
+            let result = auditors
+                .spawn(spec)?
+                .await_and_attach(std::time::Duration::from_secs(90), &mut guard.channel);
+            let report = result.output;
             println!("Auditor: {report}");
-            if report
-                .lines()
-                .rev()
-                .find(|s| !s.trim().is_empty())
-                .map(str::trim)
-                != Some("PROCEED")
+            if result.status != swarm_ai::subagent::Status::Completed
+                || report
+                    .lines()
+                    .rev()
+                    .find(|s| !s.trim().is_empty())
+                    .map(str::trim)
+                    != Some("PROCEED")
             {
                 guard
                     .channel
