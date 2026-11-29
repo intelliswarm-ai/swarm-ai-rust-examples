@@ -26,6 +26,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Discover tools by keyword in a 15-entry catalog | `cargo run --bin tool-search` |
 | Discover, load and invoke tools across conversation turns | `cargo run --bin deferred-tool-loading` |
 | Gather deployment decisions with option and freeform questions | `cargo run --bin ask-user-question` |
+| Simulate editorial approval with scored reviews, checkpoints and revisions | `cargo run --bin human-approval-gate -- "Enterprise AI"` |
 | Route slash commands and ordinary chat | `cargo run --bin slash-commands` (or append `-- "/help"` for offline help) |
 | Write, score and review an article | `cargo run --bin unit-testing-agents-with-mocks -- "cloud architecture"` |
 | Test the evaluation workflow with an in-process mock model | `cargo test --bin unit-testing-agents-with-mocks` |

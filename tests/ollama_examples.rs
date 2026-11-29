@@ -971,3 +971,46 @@ fn slash_commands_only_send_model_backed_inputs_to_ollama() {
         assert!(out.contains(expected));
     }
 }
+
+#[test]
+fn editorial_gate_publishes_on_threshold_or_after_the_second_draft() {
+    let bin = env!("CARGO_BIN_EXE_human-approval-gate");
+    let cases = [
+        (
+            vec![
+                answer("Original"),
+                answer(r#"{"score":70,"feedback":"ready"}"#),
+                answer("Published first"),
+            ],
+            "Published first",
+            70,
+        ),
+        (
+            vec![
+                answer("Original"),
+                answer("Needs sources"),
+                answer("Revised"),
+                answer(r#"{"score":35,"feedback":"Needs context"}"#),
+                answer("Published second"),
+            ],
+            "Published second",
+            35,
+        ),
+    ];
+    for (responses, expected, score) in cases {
+        let (requests, out) = run(bin, responses, &std::env::temp_dir());
+        if requests.len() == 5 {
+            let revision = requests[2]["messages"][1]["content"].as_str().unwrap();
+            assert!(revision.contains("Original") && revision.contains("Needs sources"));
+            assert!(requests[3]["messages"][1]["content"]
+                .as_str()
+                .unwrap()
+                .contains("Revised"));
+        }
+        let publish = requests.last().unwrap()["messages"][1]["content"]
+            .as_str()
+            .unwrap();
+        assert!(publish.contains(&format!("{score}/100")));
+        assert_eq!(out.trim(), expected);
+    }
+}

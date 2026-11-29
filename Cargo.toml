@@ -128,3 +128,7 @@ path = "unit-testing-agents-with-mocks/main.rs"
 [[bin]]
 name = "slash-commands"
 path = "slash-commands/main.rs"
+
+[[bin]]
+name = "human-approval-gate"
+path = "human-approval-gate/main.rs"
