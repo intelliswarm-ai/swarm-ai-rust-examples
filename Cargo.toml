@@ -78,3 +78,7 @@ path = "evolving-plan-loop/main.rs"
 [[bin]]
 name = "task-list"
 path = "task-list/main.rs"
+
+[[bin]]
+name = "wait-for-signal"
+path = "wait-for-signal/main.rs"

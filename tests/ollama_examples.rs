@@ -494,3 +494,22 @@ fn auditor_proceed_completes_the_deployment() {
     );
     assert!(out.contains("Executed tool:deploy \"promote_prod\""));
 }
+
+#[test]
+fn canary_signal_resumes_model_with_external_metrics() {
+    let call=json!({"done":true,"message":{"content":"","tool_calls":[{"function":{"name":"wait_for_signal","arguments":{"signalKey":"deploy.canary.healthy","reason":"inspect metrics","timeoutSeconds":10}}}]}}).to_string();
+    let started = Instant::now();
+    let (requests, out) = run(
+        env!("CARGO_BIN_EXE_wait-for-signal"),
+        vec![call, answer("Promote: p99=42ms and zero errors.")],
+        &std::env::temp_dir(),
+    );
+    assert!(started.elapsed() >= Duration::from_secs(2));
+    assert!(
+        requests[1]["messages"].as_array().unwrap().last().unwrap()["content"]
+            .as_str()
+            .unwrap()
+            .contains("5/5 cells green")
+    );
+    assert!(out.contains("Completed 1 wait; dropped signals: 0"));
+}
