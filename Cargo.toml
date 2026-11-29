@@ -124,3 +124,7 @@ path = "llm-client-spi/main.rs"
 [[bin]]
 name = "unit-testing-agents-with-mocks"
 path = "unit-testing-agents-with-mocks/main.rs"
+
+[[bin]]
+name = "slash-commands"
+path = "slash-commands/main.rs"

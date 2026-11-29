@@ -26,6 +26,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Discover tools by keyword in a 15-entry catalog | `cargo run --bin tool-search` |
 | Discover, load and invoke tools across conversation turns | `cargo run --bin deferred-tool-loading` |
 | Gather deployment decisions with option and freeform questions | `cargo run --bin ask-user-question` |
+| Route slash commands and ordinary chat | `cargo run --bin slash-commands` (or append `-- "/help"` for offline help) |
 | Write, score and review an article | `cargo run --bin unit-testing-agents-with-mocks -- "cloud architecture"` |
 | Test the evaluation workflow with an in-process mock model | `cargo test --bin unit-testing-agents-with-mocks` |
 | Compare Ollama and Anthropic on the same prompt (requires `ANTHROPIC_API_KEY`, optional `ANTHROPIC_MODEL`) | `cargo run --bin llm-client-spi` |

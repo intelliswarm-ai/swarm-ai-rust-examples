@@ -933,3 +933,41 @@ fn spi_sends_the_same_task_to_two_providers_and_reports_native_usage() {
             && out.contains("Baseline")
     );
 }
+
+#[test]
+fn slash_commands_only_send_model_backed_inputs_to_ollama() {
+    let (requests, out) = run(
+        env!("CARGO_BIN_EXE_slash-commands"),
+        vec![
+            answer("Mitochondria generate ATP."),
+            answer("Bonjour, le monde !"),
+            answer("Coffee haiku"),
+        ],
+        &std::env::temp_dir(),
+    );
+    assert_eq!(requests.len(), 3);
+    assert!(requests[0]["messages"][1]["content"]
+        .as_str()
+        .unwrap()
+        .contains("mitochondrion"));
+    assert!(requests[1]["messages"][0]["content"]
+        .as_str()
+        .unwrap()
+        .contains("French"));
+    assert_eq!(requests[1]["messages"][1]["content"], "Hello, world!");
+    assert_eq!(
+        requests[2]["messages"][0]["content"],
+        "Tell me a haiku about coffee."
+    );
+    for expected in [
+        "/help",
+        "/summarise",
+        "/translate",
+        "[unknown command: /nonexistent]",
+        "Mitochondria generate ATP.",
+        "Bonjour, le monde !",
+        "Coffee haiku",
+    ] {
+        assert!(out.contains(expected));
+    }
+}
