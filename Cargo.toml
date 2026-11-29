@@ -136,3 +136,7 @@ path = "human-approval-gate/main.rs"
 [[bin]]
 name = "data-processing-pipeline"
 path = "data-processing-pipeline/main.rs"
+
+[[bin]]
+name = "background-tasks"
+path = "background-tasks/main.rs"
