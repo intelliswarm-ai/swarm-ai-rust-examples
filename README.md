@@ -40,3 +40,7 @@ cargo run --bin yaml-workflow-definition -- "agent frameworks" yaml-workflow-def
 Set `SWARM_SESSION_DB` to a SQLite file when running
 `conversation-memory-persistence` to archive each agent's prompt and answer.
 The agents can use the `session_search` tool to recall ranked excerpts across runs.
+
+Set `SWARM_REDIS_URL` to a Redis connection URL to persist the conversation
+example's shared agent memory across runs. It uses the Java backend's
+`swarmai:memory:global` and per-agent sorted sets.

@@ -1,6 +1,7 @@
 use swarm_ai::{
     llm::ModelAgent,
-    memory::{InMemoryMemory, Memory},
+    memory::{AgentMemory, InMemoryMemory},
+    redis_memory::RedisMemory,
     session_index::{SessionIndex, Turn},
 };
 use swarm_ai_rust_examples::ollama;
@@ -13,7 +14,13 @@ fn main() -> Result<(), String> {
         .map(SessionIndex::open)
         .transpose()?;
     let session = format!("{:032x}", rand::random::<u128>());
-    let memory = InMemoryMemory::default();
+    let memory: Box<dyn AgentMemory> = match std::env::var("SWARM_REDIS_URL") {
+        Ok(url) => {
+            Box::new(RedisMemory::new(&url, 10_000.try_into().unwrap()).map_err(|e| e.to_string())?)
+        }
+        Err(std::env::VarError::NotPresent) => Box::new(InMemoryMemory::default()),
+        Err(e) => return Err(e.to_string()),
+    };
     for (id, role, task) in [
         (
             "collector",
@@ -32,7 +39,7 @@ fn main() -> Result<(), String> {
         ),
     ] {
         let mut agent = ModelAgent::new(&client, &model, role);
-        agent.memory = Some((&memory, id));
+        agent.persistent_memory = Some((memory.as_ref(), id));
         if let Some(index) = &archive {
             agent.tools.push(index);
         }
@@ -58,7 +65,7 @@ fn main() -> Result<(), String> {
                 )
                 .map_err(|e| e.to_string())?;
         }
-        memory.save(
+        memory.remember(
             Some(id),
             response.text.clone(),
             [
@@ -67,17 +74,17 @@ fn main() -> Result<(), String> {
             ]
             .into_iter()
             .collect(),
-        );
+        )?;
         println!("## {role}\n\n{}\n", response.text);
     }
-    println!("{} shared memories", memory.len());
-    for entry in memory.search(&topic, 5) {
+    println!("{} shared memories", memory.entry_count()?);
+    for entry in memory.recall(&topic, 5)? {
         println!("- {}", entry.content);
     }
     for id in ["collector", "indexer", "synthesizer"] {
         println!(
             "Recent entries for {id}: {}",
-            memory.recent(Some(id), 3).len()
+            memory.history(Some(id), 3)?.len()
         );
     }
     Ok(())
