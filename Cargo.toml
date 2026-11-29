@@ -144,3 +144,7 @@ path = "background-tasks/main.rs"
 [[bin]]
 name = "multi-turn-deep-reasoning"
 path = "multi-turn-deep-reasoning/main.rs"
+
+[[bin]]
+name = "citation-required-pipeline"
+path = "citation-required-pipeline/main.rs"

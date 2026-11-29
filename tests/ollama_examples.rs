@@ -124,7 +124,8 @@ fn run_configured(
                 Err(e) => panic!("example did not connect: {e}"),
             }
         };
-        let native = bin == env!("CARGO_BIN_EXE_llm-client-spi") && requests.len() == 1;
+        let native = bin == env!("CARGO_BIN_EXE_citation-required-pipeline")
+            || bin == env!("CARGO_BIN_EXE_llm-client-spi") && requests.len() == 1;
         requests.push(reply(
             stream,
             &response,
@@ -1155,4 +1156,28 @@ fn multi_turn_research_compacts_old_findings_and_persists_report() {
         "# Findings\nFinal synthesis."
     );
     fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn cited_pipeline_repeats_cache_prefix_and_validates_document_offsets() {
+    let doc = include_str!("../citation-required-pipeline/filing.txt");
+    let cited = "$1,200 million";
+    let start = doc[..doc.find(cited).unwrap()].chars().count();
+    let citation = json!({"type":"char_location","document_index":0,"start_char_index":start,"end_char_index":start+cited.chars().count(),"cited_text":cited});
+    let response = |read| {
+        json!({"stop_reason":"end_turn","content":[{"type":"thinking","thinking":"fixture"},{"type":"text","text":"Revenue reached $1,200 million.","citations":[citation]}],"usage":{"cache_read_input_tokens":read}}).to_string()
+    };
+    let (req, out) = run(
+        env!("CARGO_BIN_EXE_citation-required-pipeline"),
+        vec![response(0), response(50)],
+        &std::env::temp_dir(),
+    );
+    assert_eq!(req[0], req[1]);
+    assert_eq!(req[0]["system"][0]["cache_control"]["ttl"], "1h");
+    let block = &req[0]["messages"][0]["content"][0];
+    assert_eq!(block["cache_control"]["ttl"], "5m");
+    assert_eq!(block["citations"]["enabled"], true);
+    assert_eq!(block["source"]["data"], doc);
+    assert_eq!(req[0]["thinking"]["type"], "adaptive");
+    assert!(out.contains("50 cache-read tokens") && out.trim().ends_with("PASS"));
 }

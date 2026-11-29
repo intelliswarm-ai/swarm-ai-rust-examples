@@ -1,0 +1,8 @@
+ACME Corp — FY2025 10-K Excerpt (synthetic for example purposes)
+
+Revenue:           $1,200 million in FY25 (vs $1,000 million in FY24, +20.0%)
+EBITDA:             $360 million in FY25 (vs $280 million in FY24, +28.6%)
+Operating Margin:   18.4% in FY25 (vs 16.0% in FY24, +240 bps)
+Free Cash Flow:     $220 million in FY25 (vs $180 million in FY24, +22.2%)
+Net Debt:           $200 million (year-end FY25)
+Shares Outstanding: 100 million (year-end FY25)

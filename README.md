@@ -34,6 +34,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Write, score and review an article | `cargo run --bin unit-testing-agents-with-mocks -- "cloud architecture"` |
 | Test the evaluation workflow with an in-process mock model | `cargo test --bin unit-testing-agents-with-mocks` |
 | Compare Ollama and Anthropic on the same prompt (requires `ANTHROPIC_API_KEY`, optional `ANTHROPIC_MODEL`) | `cargo run --bin llm-client-spi` |
+| Check numeric claims against a cited synthetic filing (Anthropic) | `cargo run --bin citation-required-pipeline` |
 | Train and restore two approval buckets in a seeded offline simulation | `cargo run --bin bandit-learning` |
 | Learn from simulated policy approvals across runs | `cargo run --bin self-improving-plan-loop` |
 | Audit a simulated deployment and ask the replanner for recovery steps | `cargo run --bin evolving-plan-loop` |
