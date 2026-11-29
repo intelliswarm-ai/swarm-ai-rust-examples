@@ -112,3 +112,7 @@ path = "tool-search/main.rs"
 [[bin]]
 name = "deferred-tool-loading"
 path = "deferred-tool-loading/main.rs"
+
+[[bin]]
+name = "ask-user-question"
+path = "ask-user-question/main.rs"

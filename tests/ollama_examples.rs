@@ -850,3 +850,42 @@ fn deferred_loading_materializes_only_requested_tools_between_turns() {
     );
     assert_eq!(out.trim(), "24");
 }
+
+#[test]
+fn release_planning_passes_user_decisions_back_to_model() {
+    let questions = [
+        (
+            json!({"question":"Environment?", "options":["staging","production"]}),
+            "User selected: production",
+        ),
+        (
+            json!({"question":"Branch?"}),
+            "User answered (freeform): release/v2.0",
+        ),
+        (
+            json!({"question":"Approved?", "options":["yes","no"]}),
+            "User selected: yes",
+        ),
+        (
+            json!({"question":"Notify whom?"}),
+            "User answered (freeform): notify slack channel #releases on success",
+        ),
+    ];
+    let mut replies=questions.iter().map(|(args,_)| json!({"message":{"role":"assistant","content":"","tool_calls":[{"function":{"name":"ask_user_question","arguments":args}}]},"done":true}).to_string()).collect::<Vec<_>>();
+    replies.push(answer(
+        "Deploy release/v2.0 to production and notify #releases.",
+    ));
+    let (requests, out) = run(
+        env!("CARGO_BIN_EXE_ask-user-question"),
+        replies,
+        &std::env::temp_dir(),
+    );
+    for (request, (_, expected)) in requests.iter().skip(1).zip(questions) {
+        assert_eq!(request["tools"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            request["messages"].as_array().unwrap().last().unwrap()["content"],
+            expected
+        );
+    }
+    assert!(out.contains("Deploy release/v2.0 to production"));
+}
