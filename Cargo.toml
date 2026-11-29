@@ -132,3 +132,7 @@ path = "slash-commands/main.rs"
 [[bin]]
 name = "human-approval-gate"
 path = "human-approval-gate/main.rs"
+
+[[bin]]
+name = "data-processing-pipeline"
+path = "data-processing-pipeline/main.rs"

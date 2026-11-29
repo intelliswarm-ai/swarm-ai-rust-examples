@@ -1,0 +1,21 @@
+employee_id,name,department,salary,years_experience,performance_score,city
+1,Alice Johnson,Engineering,95000,8,4.2,San Francisco
+2,Bob Smith,Marketing,72000,5,3.8,New York
+3,Charlie Brown,Engineering,105000,12,4.5,San Francisco
+4,Diana Lee,Sales,68000,3,3.5,Chicago
+5,Eve Wilson,Engineering,110000,15,4.8,Seattle
+6,Frank Miller,Marketing,78000,7,4.0,New York
+7,Grace Chen,Sales,82000,6,4.3,Chicago
+8,Henry Davis,Engineering,98000,9,4.1,San Francisco
+9,Iris Park,Marketing,65000,2,3.2,New York
+10,Jack Thompson,Sales,75000,4,3.9,Seattle
+11,Karen White,Engineering,115000,18,4.9,San Francisco
+12,Leo Garcia,Marketing,71000,4,3.6,Chicago
+13,Mia Robinson,Sales,88000,8,4.4,New York
+14,Noah Martinez,Engineering,102000,10,4.3,Seattle
+15,Olivia Anderson,Marketing,69000,3,3.4,Chicago
+16,Paul Taylor,Sales,79000,5,4.0,San Francisco
+17,Quinn Harris,Engineering,92000,7,3.9,New York
+18,Rachel Clark,Marketing,85000,9,4.2,Seattle
+19,Sam Lewis,Sales,73000,4,3.7,Chicago
+20,Tina Walker,Engineering,108000,13,4.6,San Francisco

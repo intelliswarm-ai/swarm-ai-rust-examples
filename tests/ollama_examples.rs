@@ -1014,3 +1014,51 @@ fn editorial_gate_publishes_on_threshold_or_after_the_second_draft() {
         assert_eq!(out.trim(), expected);
     }
 }
+
+#[test]
+fn data_pipeline_uses_sample_statistics_and_writes_both_reports() {
+    let dir = std::env::temp_dir().join(format!("swarm-data-pipeline-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let call = json!({"message":{"role":"assistant","content":"","tool_calls":[{"function":{"name":"csv_analysis","arguments":{"operation":"stats","column":"salary"}}}]},"done":true});
+    let (requests, _) = run(
+        env!("CARGO_BIN_EXE_data-processing-pipeline"),
+        vec![
+            call.to_string(),
+            answer("Profile facts"),
+            answer("Segment evidence"),
+            answer("# Executive findings"),
+            answer("## Outliers and Specific Examples"),
+        ],
+        &dir,
+    );
+    let stats: Value = serde_json::from_str(
+        requests[1]["messages"].as_array().unwrap().last().unwrap()["content"]
+            .as_str()
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(stats["numeric"]["max"], 115000.0);
+    for (i, text) in [
+        (2, "Profile facts"),
+        (3, "Segment evidence"),
+        (4, "# Executive findings"),
+    ] {
+        assert!(requests[i]["messages"].to_string().contains(text));
+    }
+    assert_eq!(
+        fs::read_to_string(dir.join("output/sample_data.csv"))
+            .unwrap()
+            .lines()
+            .count(),
+        21
+    );
+    assert_eq!(
+        fs::read_to_string(dir.join("output/data_pipeline_report.md")).unwrap(),
+        "# Executive findings"
+    );
+    assert_eq!(
+        fs::read_to_string(dir.join("output/data_pipeline_outliers.md")).unwrap(),
+        "## Outliers and Specific Examples"
+    );
+    fs::remove_dir_all(dir).unwrap();
+}
