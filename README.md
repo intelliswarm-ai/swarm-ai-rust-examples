@@ -57,3 +57,9 @@ as `host=/var/run/postgresql dbname=swarm`. This uses the Java
 `swarmai_memory` table, including its JSONB metadata. The example selects
 Redis first, then PostgreSQL, then SQLite. Applications using TLS can pass
 an established PostgreSQL client to `PostgresMemory::with_client`.
+
+To release the process while the canary is pending, run
+`cargo run --bin wait-for-signal -- --pause waits.sqlite`. Copy the printed wait
+ID and resume in a new process with
+`cargo run --bin wait-for-signal -- --resume waits.sqlite WAIT_ID "p99=42ms, healthy"`.
+The stored transcript includes the original system prompt, tool calls, and replies.

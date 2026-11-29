@@ -12,6 +12,29 @@ const KEY: &str = "deploy.canary.healthy";
 const PAYLOAD: &str = "100% healthy, 0 errors over 60s, latency p99=42ms, 5/5 cells green";
 fn main() -> Result<(), String> {
     let (client, model) = ollama()?;
+    let args: Vec<_> = std::env::args().skip(1).collect();
+    if matches!(
+        args.first().map(String::as_str),
+        Some("--pause" | "--resume")
+    ) {
+        let path = args.get(1).ok_or("provide a checkpoint database path")?;
+        let mut store = swarm_ai::signal_checkpoint::PausedAgentStore::open(path)?;
+        let agent=ModelAgent::new(&client,&model,"Wait for deploy.canary.healthy before recommending promotion. When the wait tool returns a sentinel, end the reply with it verbatim. After resuming, use the received metrics.");
+        let run = match args[0].as_str() {
+            "--pause" => store.start(&agent, "Wait for canary metrics.", Default::default())?,
+            _ => store.resume(
+                args.get(2).ok_or("provide the wait ID")?,
+                KEY,
+                args.get(3).ok_or("provide the signal payload")?,
+                &agent,
+            )?,
+        };
+        println!("{}", run.reply);
+        if let Some(id) = run.paused_id {
+            println!("Saved wait {id}");
+        }
+        return Ok(());
+    }
     let dispatcher = Arc::new(SignalDispatcher::default());
     let source = dispatcher.clone();
     let worker = thread::spawn(move || {
