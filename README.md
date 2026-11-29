@@ -49,3 +49,9 @@ For local relational agent memory, set `SWARM_MEMORY_DB` to a SQLite file.
 The example creates the table on the first run and recalls earlier findings
 on later runs. If both memory backends are configured, `SWARM_REDIS_URL` takes
 precedence. `SWARM_SESSION_DB` independently controls transcript archiving.
+
+For PostgreSQL, set `SWARM_POSTGRES_URL` to a local socket configuration such
+as `host=/var/run/postgresql dbname=swarm`. This uses the Java
+`swarmai_memory` table, including its JSONB metadata. The example selects
+Redis first, then PostgreSQL, then SQLite. Applications using TLS can pass
+an established PostgreSQL client to `PostgresMemory::with_client`.

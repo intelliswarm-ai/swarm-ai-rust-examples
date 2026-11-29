@@ -1,6 +1,7 @@
 use swarm_ai::{
     llm::ModelAgent,
     memory::{AgentMemory, InMemoryMemory},
+    postgres_memory::PostgresMemory,
     redis_memory::RedisMemory,
     session_index::{SessionIndex, Turn},
     sqlite_memory::SqliteMemory,
@@ -15,15 +16,27 @@ fn main() -> Result<(), String> {
         .map(SessionIndex::open)
         .transpose()?;
     let session = format!("{:032x}", rand::random::<u128>());
-    let memory: Box<dyn AgentMemory> = match std::env::var("SWARM_REDIS_URL") {
-        Ok(url) => {
-            Box::new(RedisMemory::new(&url, 10_000.try_into().unwrap()).map_err(|e| e.to_string())?)
-        }
-        Err(std::env::VarError::NotPresent) => match std::env::var_os("SWARM_MEMORY_DB") {
-            Some(path) => Box::new(SqliteMemory::open(path)?),
-            None => Box::new(InMemoryMemory::default()),
-        },
-        Err(e) => return Err(e.to_string()),
+    let memory: Box<dyn AgentMemory> = if let Some(url) = std::env::var_os("SWARM_REDIS_URL") {
+        Box::new(
+            RedisMemory::new(
+                url.to_str().ok_or("invalid Redis URL encoding")?,
+                10_000.try_into().unwrap(),
+            )
+            .map_err(|e| e.to_string())?,
+        )
+    } else if let Some(config) = std::env::var_os("SWARM_POSTGRES_URL") {
+        Box::new(
+            PostgresMemory::connect(
+                config
+                    .to_str()
+                    .ok_or("invalid PostgreSQL configuration encoding")?,
+            )
+            .map_err(|e| e.to_string())?,
+        )
+    } else if let Some(path) = std::env::var_os("SWARM_MEMORY_DB") {
+        Box::new(SqliteMemory::open(path)?)
+    } else {
+        Box::new(InMemoryMemory::default())
     };
     for (id, role, task) in [
         (
