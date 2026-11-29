@@ -9,6 +9,7 @@ swarm-ai = { path = "../swarm-ai-rust" }
 serde_json = "1"
 serde = { version = "1", features = ["derive"] }
 schemars = "1"
+rand = "0.9"
 
 [[bin]]
 name = "agent-to-agent-task-handoff"
@@ -61,3 +62,7 @@ path = "typed-structured-output/main.rs"
 [[bin]]
 name = "quickstart-template"
 path = "quickstart-template/main.rs"
+
+[[bin]]
+name = "bandit-learning"
+path = "bandit-learning/main.rs"

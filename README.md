@@ -16,6 +16,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Coordinate four market specialists and write a Markdown report | `cargo run --bin competitive-market-analysis -- "cloud infrastructure providers"` |
 | Collect, index and recall findings across three agents sharing memory | `cargo run --bin conversation-memory-persistence -- "sustainable energy technologies"` |
 | Extract an invoice, nested customer address and order lines into Rust structs | `cargo run --bin typed-structured-output` |
+| Train and restore two approval buckets in a seeded offline simulation | `cargo run --bin bandit-learning` |
 | Run a one-agent calculator quickstart | `cargo run --bin quickstart-template` |
 | Share topic, audience, tone and length across a three-agent decision brief | `cargo run --bin shared-context-between-agents -- "event sourcing"` |
 | Refine an investment memo against a seven-part rubric | `cargo run --bin iterative-investment-memo-refinement -- exhibits.txt 3` |
