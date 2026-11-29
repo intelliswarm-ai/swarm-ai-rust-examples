@@ -120,3 +120,7 @@ path = "ask-user-question/main.rs"
 [[bin]]
 name = "llm-client-spi"
 path = "llm-client-spi/main.rs"
+
+[[bin]]
+name = "unit-testing-agents-with-mocks"
+path = "unit-testing-agents-with-mocks/main.rs"
