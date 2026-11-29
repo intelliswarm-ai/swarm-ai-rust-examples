@@ -74,3 +74,7 @@ path = "self-improving-plan-loop/main.rs"
 [[bin]]
 name = "evolving-plan-loop"
 path = "evolving-plan-loop/main.rs"
+
+[[bin]]
+name = "task-list"
+path = "task-list/main.rs"
