@@ -66,10 +66,21 @@ fn run_with_args(
     stall_at: Option<usize>,
     args: &[&str],
 ) -> (Vec<Value>, String) {
+    run_configured(bin, responses, cwd, stall_at, args, &[])
+}
+fn run_configured(
+    bin: &str,
+    responses: Vec<String>,
+    cwd: &std::path::Path,
+    stall_at: Option<usize>,
+    args: &[&str],
+    env: &[(&str, &str)],
+) -> (Vec<Value>, String) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     listener.set_nonblocking(true).unwrap();
     let child = Command::new(bin)
         .args(args)
+        .envs(env.iter().copied())
         .env(
             "OLLAMA_BASE_URL",
             format!("http://{}", listener.local_addr().unwrap()),
@@ -530,4 +541,88 @@ fn typed_history_records_failed_calculation_and_successful_clock() {
             .unwrap()
             .ends_with("+09:00")
     );
+}
+
+#[test]
+fn support_triage_routes_specialists_and_escalates_the_original_ticket() {
+    let bin = env!("CARGO_BIN_EXE_customer-support-routing");
+    for (label, node) in [
+        ("ACCOUNT", "account"),
+        ("TECHNICAL", "technical"),
+        ("UNRECOGNIZED", "general"),
+    ] {
+        let escalate = node == "general";
+        let mut responses = vec![
+            answer(label),
+            answer("initial proposal"),
+            answer(if escalate {
+                "ESCALATE: unresolved"
+            } else {
+                "APPROVED"
+            }),
+        ];
+        if escalate {
+            responses.push(answer("director resolution"));
+        }
+        let (requests, stdout) = run_with_args(
+            bin,
+            responses,
+            &std::env::temp_dir(),
+            None,
+            &["custom support ticket"],
+        );
+        assert!(stdout.contains(&format!("classify -> {node} -> satisfaction")));
+        assert_eq!(requests[1]["stream"], true);
+        assert!(requests[2]["messages"]
+            .to_string()
+            .contains("initial proposal"));
+        if escalate {
+            assert!(stdout.contains("satisfaction -> escalate"));
+            assert!(stdout.contains("director resolution"));
+            assert!(requests[3]["messages"]
+                .to_string()
+                .contains("custom support ticket"));
+        }
+    }
+}
+
+#[test]
+fn billing_specialist_fetches_mock_account_before_qa() {
+    let server = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/users/1", server.local_addr().unwrap());
+    let account = thread::spawn(move || {
+        let (mut client, _) = server.accept().unwrap();
+        let mut request = String::new();
+        BufReader::new(&client).read_line(&mut request).unwrap();
+        assert!(request.starts_with("GET /users/1 "));
+        let body = r#"{"name":"Morgan","company":{"name":"Example Co"}}"#;
+        write!(
+            client,
+            "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+            body.len()
+        )
+        .unwrap();
+    });
+    let call=json!({"done":true,"message":{"content":"","tool_calls":[{"function":{"name":"http_request","arguments":{"method":"GET","url":url}}}]}}).to_string();
+    let (req, out) = run_configured(
+        env!("CARGO_BIN_EXE_customer-support-routing"),
+        vec![
+            answer("BILLING"),
+            call,
+            answer("Morgan at Example Co: here is your resolution."),
+            answer("APPROVED"),
+        ],
+        &std::env::temp_dir(),
+        None,
+        &[],
+        &[("SUPPORT_ACCOUNT_URL", &url)],
+    );
+    account.join().unwrap();
+    assert!(
+        req[2]["messages"].as_array().unwrap().last().unwrap()["content"]
+            .as_str()
+            .unwrap()
+            .contains("Example Co")
+    );
+    assert!(out.contains("classify -> billing -> satisfaction"));
 }

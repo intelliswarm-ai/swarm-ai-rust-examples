@@ -1,7 +1,7 @@
 use serde_json::{json, Value};
 use swarm_ai::{
     graph::{SwarmGraph, END, START},
-    llm::{ChatRequest, Message, ModelAgent, Role, StreamingLlmClient},
+    llm::ModelAgent,
     state::{Channel, StateSchema},
 };
 use swarm_ai_rust_examples::ollama;
@@ -11,18 +11,8 @@ fn main() -> Result<(), String> {
         .nth(1)
         .unwrap_or_else(|| "The future of sustainable energy".into());
     let (client, model) = ollama()?;
-    let prose = |role: &str, prompt: String| -> Result<String, String> {
-        let request = ChatRequest {
-            model: model.clone(),
-            messages: vec![
-                Message::text(Role::System, role),
-                Message::text(Role::User, prompt),
-            ],
-            ..Default::default()
-        };
-        let response = client.stream(&request, &mut |delta| eprint!("{delta}"))?;
-        eprintln!();
-        Ok(response.text)
+    let prose = |role: &str, prompt: String| {
+        swarm_ai_rust_examples::stream_prose(&client, &model, role, prompt)
     };
     let evaluator=ModelAgent::new(&client,&model,"Evaluate article quality. Return only a JSON object with integer score (0–100) and a string priority_fix.");
     let schema = StateSchema::default()

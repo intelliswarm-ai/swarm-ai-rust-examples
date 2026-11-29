@@ -7,3 +7,24 @@ pub fn ollama() -> Result<(OllamaClient, String), String> {
         .ok_or("Set OLLAMA_MODEL to a model installed on your Ollama server")?;
     Ok((OllamaClient::new(OllamaConfig::from_env()), model))
 }
+
+/// Stream a specialist's draft while retaining the full response for the next graph node.
+pub fn stream_prose(
+    client: &dyn swarm_ai::llm::StreamingLlmClient,
+    model: &str,
+    role: &str,
+    prompt: String,
+) -> Result<String, String> {
+    use swarm_ai::llm::{ChatRequest, Message, Role};
+    let request = ChatRequest {
+        model: model.into(),
+        messages: vec![
+            Message::text(Role::System, role),
+            Message::text(Role::User, prompt),
+        ],
+        ..Default::default()
+    };
+    let response = client.stream(&request, &mut |delta| eprint!("{delta}"))?;
+    eprintln!();
+    Ok(response.text)
+}
