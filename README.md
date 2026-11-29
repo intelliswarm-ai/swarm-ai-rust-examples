@@ -16,6 +16,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Coordinate four market specialists and write a Markdown report | `cargo run --bin competitive-market-analysis -- "cloud infrastructure providers"` |
 | Collect, index and recall findings across three agents sharing memory | `cargo run --bin conversation-memory-persistence -- "sustainable energy technologies"` |
 | Extract an invoice, nested customer address and order lines into Rust structs | `cargo run --bin typed-structured-output` |
+| Run a one-agent calculator quickstart | `cargo run --bin quickstart-template` |
 | Share topic, audience, tone and length across a three-agent decision brief | `cargo run --bin shared-context-between-agents -- "event sourcing"` |
 | Refine an investment memo against a seven-part rubric | `cargo run --bin iterative-investment-memo-refinement -- exhibits.txt 3` |
 
@@ -25,3 +26,10 @@ The competitive analysis researcher can use Google Custom Search when both
 `GOOGLE_API_KEY` and `GOOGLE_SEARCH_ENGINE_ID` are configured. The tool reports
 missing credentials to the agent so the report can identify its evidence gaps.
 The manager writes the final synthesis to `output/competitive_analysis_report.md`.
+
+Run the YAML loader with a composite workflow to pass a brief through parallel
+research, hierarchical synthesis, and iterative review.
+
+```sh
+cargo run --bin yaml-workflow-definition -- "agent frameworks" yaml-workflow-definition/composite.yaml
+```

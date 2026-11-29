@@ -56,9 +56,20 @@ fn run_fixture(
     cwd: &std::path::Path,
     stall_at: Option<usize>,
 ) -> (Vec<Value>, String) {
+    run_with_args(bin, responses, cwd, stall_at, &[])
+}
+
+fn run_with_args(
+    bin: &str,
+    responses: Vec<String>,
+    cwd: &std::path::Path,
+    stall_at: Option<usize>,
+    args: &[&str],
+) -> (Vec<Value>, String) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     listener.set_nonblocking(true).unwrap();
     let child = Command::new(bin)
+        .args(args)
         .env(
             "OLLAMA_BASE_URL",
             format!("http://{}", listener.local_addr().unwrap()),
@@ -398,4 +409,61 @@ fn typed_extraction_handles_nested_records_and_receipt_items() {
             && out.contains("London, UK")
             && out.contains("Widget A x3 @ 4.50")
     );
+}
+
+#[test]
+fn quickstart_returns_the_calculated_discount_to_the_model() {
+    let call=json!({"done":true,"message":{"tool_calls":[{"function":{"name":"calculator","arguments":{"expression":"4.75*13*0.82"}}}]}}).to_string();
+    let (requests, stdout) = run(
+        env!("CARGO_BIN_EXE_quickstart-template"),
+        vec![call, answer("The total is $50.64.")],
+        &std::env::temp_dir(),
+    );
+    let tool = requests[1]["messages"].as_array().unwrap().last().unwrap();
+    assert_eq!(tool["tool_name"], "calculator");
+    let price: f64 = tool["content"].as_str().unwrap().parse().unwrap();
+    assert!((price - 50.635).abs() < 1e-9);
+    assert!(stdout.contains("$50.64"));
+}
+
+#[test]
+fn composite_yaml_example_runs_three_processes_to_approval() {
+    let source = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/yaml-workflow-definition/composite.yaml"
+    );
+    let responses = [
+        "first finding",
+        "first gap",
+        "first brief",
+        "manager plan",
+        "second finding",
+        "second gap",
+        "second brief",
+        "manager synthesis",
+        "final finding",
+        "final gap",
+        "final brief",
+        "APPROVED",
+    ];
+    let (requests, stdout) = run_with_args(
+        env!("CARGO_BIN_EXE_yaml-workflow-definition"),
+        responses.map(answer).to_vec(),
+        &std::env::temp_dir(),
+        None,
+        &["Rust", source],
+    );
+    assert!(requests[4]["messages"][1]["content"]
+        .as_str()
+        .unwrap()
+        .contains("first brief"));
+    assert!(requests[8]["messages"][1]["content"]
+        .as_str()
+        .unwrap()
+        .contains("manager synthesis"));
+    assert!(requests[11]["messages"][1]["content"]
+        .as_str()
+        .unwrap()
+        .contains("Distinguish established findings"));
+    assert_eq!(stdout, "final brief\n");
 }

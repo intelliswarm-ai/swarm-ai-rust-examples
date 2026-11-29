@@ -57,3 +57,7 @@ path = "conversation-memory-persistence/main.rs"
 [[bin]]
 name = "typed-structured-output"
 path = "typed-structured-output/main.rs"
+
+[[bin]]
+name = "quickstart-template"
+path = "quickstart-template/main.rs"

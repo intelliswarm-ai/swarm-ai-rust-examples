@@ -1,0 +1,27 @@
+swarm:
+  name: composite-brief
+  process: COMPOSITE
+  stages:
+    - process: PARALLEL
+    - process: HIERARCHICAL
+      managerAgent: editor
+    - process: ITERATIVE
+      managerAgent: reviewer
+      maxIterations: 2
+      qualityCriteria: Distinguish established findings from open questions.
+  agents:
+    analyst: {role: Research Analyst}
+    writer: {role: Technical Writer}
+    editor: {role: Managing Editor}
+    reviewer: {role: Quality Reviewer}
+  tasks:
+    evidence:
+      agent: analyst
+      description: "Identify well-supported findings about {{topic}}. Consider this earlier brief if present: {__priorStageOutput}"
+    limitations:
+      agent: writer
+      description: "Identify open questions and evidence gaps about {{topic}}."
+    brief:
+      agent: writer
+      dependsOn: [evidence, limitations]
+      description: Write a balanced research brief for {audience}.
