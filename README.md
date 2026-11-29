@@ -18,6 +18,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Extract an invoice, nested customer address and order lines into Rust structs | `cargo run --bin typed-structured-output` |
 | Train and restore two approval buckets in a seeded offline simulation | `cargo run --bin bandit-learning` |
 | Learn from simulated policy approvals across runs | `cargo run --bin self-improving-plan-loop` |
+| Audit a simulated deployment and ask the replanner for recovery steps | `cargo run --bin evolving-plan-loop` |
 | Run a one-agent calculator quickstart | `cargo run --bin quickstart-template` |
 | Share topic, audience, tone and length across a three-agent decision brief | `cargo run --bin shared-context-between-agents -- "event sourcing"` |
 | Refine an investment memo against a seven-part rubric | `cargo run --bin iterative-investment-memo-refinement -- exhibits.txt 3` |

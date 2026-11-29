@@ -467,3 +467,30 @@ fn composite_yaml_example_runs_three_processes_to_approval() {
         .contains("Distinguish established findings"));
     assert_eq!(stdout, "final brief\n");
 }
+
+#[test]
+fn rejected_deployment_reaches_replanner_and_amendments_are_gated() {
+    let amendments = json!({"newEntries":[{"summary":"Review metrics","risk":"low"},{"summary":"Rollback production","risk":"high"}],"supersessions":[],"rationale":"deployment held"});
+    let (requests, out) = run(
+        env!("CARGO_BIN_EXE_evolving-plan-loop"),
+        vec![
+            answer("Latency high\nHOLD"),
+            answer(&amendments.to_string()),
+        ],
+        std::path::Path::new("."),
+    );
+    assert!(requests[1].to_string().contains("Latency high"));
+    assert!(out.contains("Approved replanner:llm \"Review metrics\""));
+    assert!(out.contains("Proposed replanner:llm \"Rollback production\""));
+    assert!(out.contains("tool:deploy:MEDIUM observations=2"));
+}
+
+#[test]
+fn auditor_proceed_completes_the_deployment() {
+    let (_, out) = run(
+        env!("CARGO_BIN_EXE_evolving-plan-loop"),
+        vec![answer("Stable metrics\nPROCEED")],
+        std::path::Path::new("."),
+    );
+    assert!(out.contains("Executed tool:deploy \"promote_prod\""));
+}

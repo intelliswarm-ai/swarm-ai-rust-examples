@@ -70,3 +70,7 @@ path = "bandit-learning/main.rs"
 [[bin]]
 name = "self-improving-plan-loop"
 path = "self-improving-plan-loop/main.rs"
+
+[[bin]]
+name = "evolving-plan-loop"
+path = "evolving-plan-loop/main.rs"
