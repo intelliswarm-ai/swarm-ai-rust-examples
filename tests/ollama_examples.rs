@@ -727,3 +727,51 @@ fn debate_judge_receives_three_complete_rounds_in_speaking_order() {
     }
     assert!(out.ends_with("WINNER: PROPONENT\n"));
 }
+
+#[test]
+fn yaml_graphs_update_counters_append_transcripts_and_select_specialists() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let bin = env!("CARGO_BIN_EXE_yaml-workflow-definition");
+    let (req, out) = run_with_args(
+        bin,
+        ["pro1", "opp1", "pro2", "opp2", "pro3", "opp3", "decision"]
+            .map(answer)
+            .to_vec(),
+        root,
+        None,
+        &["Museum access", "multi-agent-debate/workflow.yaml"],
+    );
+    let judge = req[6]["messages"].to_string();
+    for item in [
+        "Museum access",
+        "pro1",
+        "opp1",
+        "pro2",
+        "opp2",
+        "pro3",
+        "opp3",
+    ] {
+        assert!(judge.contains(item));
+    }
+    assert_eq!(out.trim(), "decision");
+    for (label, role) in [
+        ("ACCOUNT", "Account Manager"),
+        ("UNKNOWN", "General Support Representative"),
+    ] {
+        let (req, _) = run_with_args(
+            bin,
+            vec![answer(label), answer("support reply")],
+            root,
+            None,
+            &["login help", "customer-support-routing/workflow.yaml"],
+        );
+        assert!(req[1]["messages"][0]["content"]
+            .as_str()
+            .unwrap()
+            .contains(role));
+        assert!(req[1]["messages"][1]["content"]
+            .as_str()
+            .unwrap()
+            .contains("login help"));
+    }
+}

@@ -71,3 +71,11 @@ The stored transcript includes the original system prompt, tool calls, and repli
 The multilingual example streams five agents in sequence and writes the synthesis
 and the outlier review under `output/`. Use `--language Italian "climate policy"`
 to run its two-agent YAML workflow and write `output/multilanguage_report.md`.
+
+Run the YAML debate graph with
+`cargo run --bin yaml-workflow-definition -- "Libraries should lend tools" multi-agent-debate/workflow.yaml`.
+The opponent increments the round counter after each exchange. The judge reads
+the accumulated debate log after three rounds. The support routing graph is
+available through the same command with a ticket and
+`customer-support-routing/workflow.yaml`. Each node's `writes` mapping sends
+its `$output` or a literal value to the named state channel.
