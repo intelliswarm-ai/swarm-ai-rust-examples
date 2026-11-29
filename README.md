@@ -36,6 +36,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Compare Ollama and Anthropic on the same prompt (requires `ANTHROPIC_API_KEY`, optional `ANTHROPIC_MODEL`) | `cargo run --bin llm-client-spi` |
 | Check numeric claims against a cited synthetic filing (Anthropic) | `cargo run --bin citation-required-pipeline` |
 | Submit five filings, poll the batch and check summaries by request ID (Anthropic) | `cargo run --bin anthropic-batch` |
+| Upload, list, verify, and delete a synthetic report (Anthropic Files API) | `cargo run --bin anthropic-files` |
 | Generate and verify a signed evidence pack offline | `cargo run --bin evidence-pack-attestation` |
 | Exercise error classification, loop detection, circuit breaking, and tool grouping offline | `cargo run --bin reliability-substrate` |
 | Check prompt redaction, settings precedence and tool risk tiers offline | `cargo run --bin governance-substrate` |

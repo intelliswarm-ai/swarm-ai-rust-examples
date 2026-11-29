@@ -1418,6 +1418,7 @@ dependencies = [
  "serde",
  "serde_json",
  "swarm-ai",
+ "tempfile",
  "ureq",
 ]
 

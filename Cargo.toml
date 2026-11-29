@@ -13,6 +13,7 @@ serde = { version = "1", features = ["derive"] }
 schemars = "1"
 rand = "0.9"
 regex = "1"
+tempfile = "3"
 
 [[bin]]
 name = "agent-to-agent-task-handoff"
@@ -165,3 +166,7 @@ path = "governance-substrate/main.rs"
 [[bin]]
 name = "anthropic-batch"
 path = "anthropic-batch/main.rs"
+
+[[bin]]
+name = "anthropic-files"
+path = "anthropic-files/main.rs"

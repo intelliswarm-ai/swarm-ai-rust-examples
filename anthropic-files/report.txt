@@ -1,0 +1,8 @@
+ACME Corp — Annual Report (synthetic for example purposes)
+
+We had a very nice year. Revenue: $1,200 million. EBITDA: $360 million.
+Free cash flow: $220 million. The board is satisfied.
+
+(This text stands in for a real PDF/document — the Files API
+doesn't care about MIME type for upload/download symmetry,
+only that the bytes round-trip.)
