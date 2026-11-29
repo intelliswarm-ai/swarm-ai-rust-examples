@@ -1,0 +1,11 @@
+CLAIM FILE CLM-2026-004417 — Water damage, homeowner policy HO-558812
+(synthetic document for example purposes)
+
+Policy limit (dwelling):        $400,000
+Deductible:                     $2,500
+Adjuster site-visit estimate:   $38,400 (repair of kitchen + subfloor)
+Contractor quote A:             $41,200
+Contractor quote B:             $37,900
+Prior claims on policy:         1 (2023, wind, $6,200 paid)
+Coverage exclusions triggered:  none identified
+Special conditions:             mold rider active, cap $15,000

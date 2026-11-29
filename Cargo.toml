@@ -148,3 +148,7 @@ path = "multi-turn-deep-reasoning/main.rs"
 [[bin]]
 name = "citation-required-pipeline"
 path = "citation-required-pipeline/main.rs"
+
+[[bin]]
+name = "evidence-pack-attestation"
+path = "evidence-pack-attestation/main.rs"
