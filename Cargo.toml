@@ -1,0 +1,59 @@
+[package]
+name = "swarm-ai-rust-examples"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+swarm-ai = { path = "../swarm-ai-rust" }
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+schemars = "1"
+
+[[bin]]
+name = "agent-to-agent-task-handoff"
+path = "agent-to-agent-task-handoff/main.rs"
+
+[[bin]]
+name = "streaming-real-time-responses"
+path = "streaming-real-time-responses/main.rs"
+
+[[bin]]
+name = "agent-with-tool-calling"
+path = "agent-with-tool-calling/main.rs"
+
+[[bin]]
+name = "iterative-investment-memo-refinement"
+path = "iterative-investment-memo-refinement/main.rs"
+
+[[bin]]
+name = "shared-context-between-agents"
+path = "shared-context-between-agents/main.rs"
+
+[[bin]]
+name = "evaluator-optimizer-feedback-loop"
+path = "evaluator-optimizer-feedback-loop/main.rs"
+
+[[bin]]
+name = "workflow-visualization-mermaid"
+path = "workflow-visualization-mermaid/main.rs"
+
+[[bin]]
+name = "yaml-workflow-definition"
+path = "yaml-workflow-definition/main.rs"
+
+[[bin]]
+name = "error-handling-and-recovery"
+path = "error-handling-and-recovery/main.rs"
+
+[[bin]]
+name = "competitive-market-analysis"
+path = "competitive-market-analysis/main.rs"
+
+[[bin]]
+name = "conversation-memory-persistence"
+path = "conversation-memory-persistence/main.rs"
+
+[[bin]]
+name = "typed-structured-output"
+path = "typed-structured-output/main.rs"

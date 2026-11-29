@@ -1,0 +1,27 @@
+# SwarmAI Rust examples
+
+Keep this directory beside `swarm-ai-rust`. Each binary consumes the framework via a Cargo path dependency.
+
+Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool calling requires a model with tool support. Set `OLLAMA_BASE_URL` to use a server other than the default at `http://localhost:11434`.
+
+| Example | Run from this directory |
+| --- | --- |
+| Researcher hands notes to an editor, then saves the article in `output/agent-handoff/` | `cargo run --bin agent-to-agent-task-handoff -- "Rust in embedded devices"` |
+| Print model output as each text delta arrives | `cargo run --bin streaming-real-time-responses -- "Explain dependency ordering"` |
+| Invoke a Rust word-count tool and return its result to the model | `cargo run --bin agent-with-tool-calling -- "One two three"` |
+| Score, revise and edit an article using conditional graph edges | `cargo run --bin evaluator-optimizer-feedback-loop -- "sustainable energy"` |
+| Generate four Mermaid diagrams and run the sequential graph locally | `cargo run --bin workflow-visualization-mermaid` |
+| Load agents, tasks and dependencies from YAML | `cargo run --bin yaml-workflow-definition -- "agent frameworks"` |
+| Recover from a transient tool denial, a model budget limit, or a request timeout | `cargo run --bin error-handling-and-recovery` |
+| Coordinate four market specialists and write a Markdown report | `cargo run --bin competitive-market-analysis -- "cloud infrastructure providers"` |
+| Collect, index and recall findings across three agents sharing memory | `cargo run --bin conversation-memory-persistence -- "sustainable energy technologies"` |
+| Extract an invoice, nested customer address and order lines into Rust structs | `cargo run --bin typed-structured-output` |
+| Share topic, audience, tone and length across a three-agent decision brief | `cargo run --bin shared-context-between-agents -- "event sourcing"` |
+| Refine an investment memo against a seven-part rubric | `cargo run --bin iterative-investment-memo-refinement -- exhibits.txt 3` |
+
+The iterative memo accepts a UTF-8 evidence file and a maximum pass count. Running it without arguments uses a fictional case. This version reads exhibits locally. The Java example also fetches filings and market data.
+
+The competitive analysis researcher can use Google Custom Search when both
+`GOOGLE_API_KEY` and `GOOGLE_SEARCH_ENGINE_ID` are configured. The tool reports
+missing credentials to the agent so the report can identify its evidence gaps.
+The manager writes the final synthesis to `output/competitive_analysis_report.md`.

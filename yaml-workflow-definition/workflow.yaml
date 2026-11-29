@@ -1,0 +1,23 @@
+swarm:
+  name: research-brief
+  process: SEQUENTIAL
+  budget: {maxTokens: 100000, maxCostUsd: 5.0, onExceeded: HARD_STOP}
+  agents:
+    analyst:
+      role: Research Analyst
+      goal: "Explain {{topic}} to engineers."
+      temperature: 0.2
+      maxTurns: 2
+    editor:
+      role: Technical Editor
+      goal: Turn the analyst's findings into a concise brief.
+  tasks:
+    research:
+      agent: analyst
+      description: "Identify the key design decisions for {{ topic }}."
+      expectedOutput: Three findings with concrete examples.
+    summarize:
+      agent: editor
+      dependsOn: [research]
+      description: Summarize the findings for {audience}.
+      expectedOutput: A short Markdown brief.

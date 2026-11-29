@@ -1,0 +1,401 @@
+//! Exercise the actual binaries and HTTP wire format without an installed model.
+use serde_json::{json, Value};
+use std::{
+    fs,
+    io::{BufRead, BufReader, Read, Write},
+    net::{TcpListener, TcpStream},
+    process::{Command, Stdio},
+    thread,
+    time::{Duration, Instant},
+};
+
+fn reply(stream: TcpStream, body: &str, stall: bool) -> Value {
+    stream
+        .set_read_timeout(Some(Duration::from_secs(5)))
+        .unwrap();
+    let mut reader = BufReader::new(stream);
+    let mut header = String::new();
+    reader.read_line(&mut header).unwrap();
+    assert!(header.starts_with("POST /api/chat "));
+    let mut length = 0;
+    loop {
+        header.clear();
+        assert!(reader.read_line(&mut header).unwrap() > 0);
+        if header == "\r\n" {
+            break;
+        }
+        if let Some((key, value)) = header.split_once(':') {
+            if key.eq_ignore_ascii_case("content-length") {
+                length = value.trim().parse().unwrap();
+            }
+        }
+    }
+    let mut bytes = vec![0; length];
+    reader.read_exact(&mut bytes).unwrap();
+    let request = serde_json::from_slice(&bytes).unwrap();
+    if stall {
+        thread::sleep(Duration::from_millis(3500));
+        return request;
+    }
+    write!(
+        reader.get_mut(),
+        "HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{}",
+        body.len(),
+        body
+    )
+    .unwrap();
+    request
+}
+
+fn run(bin: &str, responses: Vec<String>, cwd: &std::path::Path) -> (Vec<Value>, String) {
+    run_fixture(bin, responses, cwd, None)
+}
+fn run_fixture(
+    bin: &str,
+    responses: Vec<String>,
+    cwd: &std::path::Path,
+    stall_at: Option<usize>,
+) -> (Vec<Value>, String) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    listener.set_nonblocking(true).unwrap();
+    let child = Command::new(bin)
+        .env(
+            "OLLAMA_BASE_URL",
+            format!("http://{}", listener.local_addr().unwrap()),
+        )
+        .env("OLLAMA_MODEL", "fixture")
+        .env("NO_PROXY", "127.0.0.1")
+        .env_remove("OLLAMA_NUM_CTX")
+        .env_remove("GOOGLE_API_KEY")
+        .env_remove("GOOGLE_SEARCH_ENGINE_ID")
+        .current_dir(cwd)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    let mut requests = Vec::new();
+    for response in responses {
+        let start = Instant::now();
+        let stream = loop {
+            match listener.accept() {
+                Ok((socket, _)) => break socket,
+                Err(e)
+                    if e.kind() == std::io::ErrorKind::WouldBlock
+                        && start.elapsed() < Duration::from_secs(5) =>
+                {
+                    thread::sleep(Duration::from_millis(5))
+                }
+                Err(e) => panic!("example did not connect: {e}"),
+            }
+        };
+        requests.push(reply(stream, &response, stall_at == Some(requests.len())));
+    }
+    drop(listener);
+    let output = child.wait_with_output().unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    (requests, String::from_utf8(output.stdout).unwrap())
+}
+
+fn answer(text: &str) -> String {
+    json!({"message":{"role":"assistant","content":text},"done":true}).to_string()
+}
+
+#[test]
+fn handoff_writes_the_editor_output_and_receives_research() {
+    let dir = std::env::temp_dir().join(format!(
+        "swarm-example-handoff-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&dir).unwrap();
+    let (requests, output) = run(
+        env!("CARGO_BIN_EXE_agent-to-agent-task-handoff"),
+        vec![answer("research note"), answer("# Article")],
+        &dir,
+    );
+    assert!(requests[1]["messages"][1]["content"]
+        .as_str()
+        .unwrap()
+        .contains("research note"));
+    assert_eq!(
+        fs::read_to_string(dir.join(output.trim())).unwrap(),
+        "# Article"
+    );
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn streaming_delivers_multiple_deltas() {
+    let frames = [
+        json!({"message":{"content":"hello "},"done":false}),
+        json!({"message":{"content":"there"},"done":true,"eval_count":2}),
+    ]
+    .map(|v| v.to_string())
+    .join("\n");
+    let (requests, stdout) = run(
+        env!("CARGO_BIN_EXE_streaming-real-time-responses"),
+        vec![frames],
+        &std::env::temp_dir(),
+    );
+    assert_eq!(stdout, "hello there\n");
+    assert_eq!(requests[0]["stream"], true);
+}
+
+#[test]
+fn tool_result_returns_with_ollama_tool_name() {
+    let call = json!({"done":true,"message":{"content":"","tool_calls":[{"function":{"name":"word_count","arguments":{"text":"a b c"}}}]}}).to_string();
+    let (requests, stdout) = run(
+        env!("CARGO_BIN_EXE_agent-with-tool-calling"),
+        vec![call, answer("three")],
+        &std::env::temp_dir(),
+    );
+    assert_eq!(stdout, "three\n");
+    assert_eq!(requests[0]["tools"][0]["function"]["name"], "word_count");
+    let last = requests[1]["messages"].as_array().unwrap().last().unwrap();
+    assert_eq!(last["role"], "tool");
+    assert_eq!(last["tool_name"], "word_count");
+    assert_eq!(last["content"], "3");
+}
+
+#[test]
+fn reviewer_feedback_reaches_the_next_memo_pass() {
+    let (requests, stdout) = run(
+        env!("CARGO_BIN_EXE_iterative-investment-memo-refinement"),
+        vec![
+            answer("notes"),
+            answer("draft"),
+            answer("NEEDS_REFINEMENT: cite exhibit A"),
+            answer("cited notes"),
+            answer("final memo"),
+            answer("APPROVED"),
+        ],
+        &std::env::temp_dir(),
+    );
+    assert!(requests[3]["messages"][1]["content"]
+        .as_str()
+        .unwrap()
+        .contains("cite exhibit A"));
+    assert!(requests[4]["messages"][1]["content"]
+        .as_str()
+        .unwrap()
+        .contains("cited notes"));
+    assert_eq!(stdout, "final memo\n");
+}
+
+#[test]
+fn shared_context_reaches_all_three_specialists() {
+    let (requests, stdout) = run(
+        env!("CARGO_BIN_EXE_shared-context-between-agents"),
+        vec![answer("definition"), answer("causes"), answer("action")],
+        &std::env::temp_dir(),
+    );
+    for req in &requests {
+        assert!(req["messages"][1]["content"]
+            .as_str()
+            .unwrap()
+            .contains("event sourcing for engineering leaders"));
+    }
+    let advisor = requests[2]["messages"][1]["content"].as_str().unwrap();
+    assert!(advisor.contains("WHAT:\ndefinition") && advisor.contains("WHY:\ncauses"));
+    assert!(stdout.contains("## SO WHAT\n\naction"));
+}
+
+#[test]
+fn scored_graph_revises_before_finalizing_and_appending_outliers() {
+    let (requests, stdout) = run(
+        env!("CARGO_BIN_EXE_evaluator-optimizer-feedback-loop"),
+        vec![
+            answer("draft"),
+            answer(r#"{"score":65,"priority_fix":"add examples"}"#),
+            answer("revised"),
+            answer(r#"{"score":82,"priority_fix":"polish"}"#),
+            answer("polished"),
+            answer("## Outliers and Specific Examples"),
+        ],
+        &std::env::temp_dir(),
+    );
+    assert!(requests[2]["messages"][1]["content"]
+        .as_str()
+        .unwrap()
+        .contains("add examples"));
+    assert!(requests[3]["messages"][1]["content"]
+        .as_str()
+        .unwrap()
+        .contains("iteration 2"));
+    assert_eq!(stdout, "polished\n\n## Outliers and Specific Examples\n");
+}
+
+#[test]
+fn yaml_configures_model_requests_and_task_handoff() {
+    let (requests, stdout) = run(
+        env!("CARGO_BIN_EXE_yaml-workflow-definition"),
+        vec![answer("finding"), answer("brief")],
+        &std::env::temp_dir(),
+    );
+    assert_eq!(requests[0]["options"]["temperature"], 0.2);
+    assert!(requests[0]["messages"][0]["content"]
+        .as_str()
+        .unwrap()
+        .contains("agent frameworks"));
+    let editor = requests[1]["messages"][1]["content"].as_str().unwrap();
+    assert!(editor.contains("Rust developers") && editor.contains("research:\nfinding"));
+    assert_eq!(stdout, "brief\n");
+}
+
+#[test]
+fn transient_denial_is_retried_and_budget_exhaustion_preserves_status() {
+    let call=json!({"done":true,"message":{"tool_calls":[{"function":{"name":"service_status","arguments":{}}}]}}).to_string();
+    let usage=json!({"done":true,"message":{"content":"summary"},"prompt_eval_count":49999,"eval_count":1}).to_string();
+    let (requests, stdout) = run(
+        env!("CARGO_BIN_EXE_error-handling-and-recovery"),
+        vec![
+            call.clone(),
+            call,
+            answer("healthy"),
+            usage,
+            answer("inspect logs"),
+        ],
+        &std::env::temp_dir(),
+    );
+    assert!(
+        requests[1]["messages"].as_array().unwrap().last().unwrap()["content"]
+            .as_str()
+            .unwrap()
+            .starts_with("Tool execution denied:")
+    );
+    assert_eq!(
+        requests[2]["messages"].as_array().unwrap().last().unwrap()["content"],
+        "healthy"
+    );
+    assert!(
+        stdout.contains("budget exceeded at 50000 tokens")
+            && stdout.contains("Retained status: healthy")
+            && stdout.contains("Next check: inspect logs")
+    );
+}
+
+#[test]
+fn slow_provider_keeps_the_previous_status() {
+    let (_, stdout) = run_fixture(
+        env!("CARGO_BIN_EXE_error-handling-and-recovery"),
+        vec![answer("healthy"), answer("summary"), String::new()],
+        &std::env::temp_dir(),
+        Some(2),
+    );
+    assert!(
+        stdout.contains("Next check unavailable:") && stdout.contains("Retained status: healthy"),
+        "{stdout}"
+    );
+    assert!(stdout.to_lowercase().contains("timeout"), "{stdout}");
+}
+
+#[test]
+fn hierarchical_market_analysis_assigns_research_and_saves_manager_synthesis() {
+    let cwd = std::env::temp_dir().join(format!(
+        "swarm-market-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&cwd).unwrap();
+    let call=json!({"done":true,"message":{"tool_calls":[{"function":{"name":"web_search","arguments":{"query":"cloud infrastructure"}}}]}}).to_string();
+    let (requests, stdout) = run(
+        env!("CARGO_BIN_EXE_competitive-market-analysis"),
+        vec![
+            answer("PLAN-MARKER"),
+            call,
+            answer("RESEARCH-MARKER"),
+            answer("COMPARE-MARKER"),
+            answer("STRATEGY-MARKER"),
+            answer("DRAFT-MARKER"),
+            answer("# Manager report"),
+        ],
+        &cwd,
+    );
+    let user = |i: usize| requests[i]["messages"][1]["content"].as_str().unwrap();
+    assert!(user(0).contains("Market Researcher") && user(0).contains("cloud infrastructure"));
+    assert!(requests[1]["messages"][0]["content"]
+        .as_str()
+        .unwrap()
+        .contains("Market Researcher"));
+    assert!(
+        requests[2]["messages"].as_array().unwrap().last().unwrap()["content"]
+            .as_str()
+            .unwrap()
+            .contains("not configured")
+    );
+    assert!(user(3).contains("PLAN-MARKER") && user(3).contains("RESEARCH-MARKER"));
+    assert!(user(4).contains("COMPARE-MARKER") && !user(4).contains("RESEARCH-MARKER"));
+    for marker in [
+        "RESEARCH-MARKER",
+        "COMPARE-MARKER",
+        "STRATEGY-MARKER",
+        "DRAFT-MARKER",
+    ] {
+        assert_eq!(user(6).matches(marker).count(), 1);
+    }
+    assert!(!user(6).contains("PLAN-MARKER"));
+    assert_eq!(stdout, "# Manager report\n");
+    assert_eq!(
+        fs::read_to_string(cwd.join("output/competitive_analysis_report.md")).unwrap(),
+        "# Manager report"
+    );
+    fs::remove_dir_all(cwd).unwrap();
+}
+
+#[test]
+fn three_agents_recall_findings_across_separate_calls() {
+    let (requests, stdout) = run(
+        env!("CARGO_BIN_EXE_conversation-memory-persistence"),
+        vec![
+            answer("collector finding: batteries"),
+            answer("index category: storage"),
+            answer("synthesis: compare storage costs"),
+        ],
+        &std::env::temp_dir(),
+    );
+    let recalled = requests[2]["messages"][1]["content"].as_str().unwrap();
+    assert!(
+        recalled.contains("collector finding: batteries")
+            && recalled.contains("index category: storage")
+    );
+    assert!(recalled.contains("<<<UNTRUSTED_DATA source=\"memory\">>>"));
+    assert!(
+        stdout.contains("6 shared memories") && stdout.contains("Recent entries for indexer: 2")
+    );
+}
+
+#[test]
+fn typed_extraction_handles_nested_records_and_receipt_items() {
+    let (requests, out) = run(
+        env!("CARGO_BIN_EXE_typed-structured-output"),
+        vec![
+            answer(r#"{"vendor":"Acme","total":1249,"currency":"USD","dueDate":"2026-05-15"}"#),
+            answer(
+                r#"{"name":"Jane","email":"jane@acme.test","billingAddress":{"street":"Baker Street","city":"London","country":"UK"}}"#,
+            ),
+            answer(
+                r#"{"orderId":"ORD-9912","items":[{"description":"Widget A","quantity":3,"unitPrice":4.5}],"total":13.5}"#,
+            ),
+        ],
+        &std::env::temp_dir(),
+    );
+    assert!(requests[1]["messages"][1]["content"]
+        .as_str()
+        .unwrap()
+        .contains("billingAddress"));
+    assert!(
+        out.contains("1249.00 USD")
+            && out.contains("London, UK")
+            && out.contains("Widget A x3 @ 4.50")
+    );
+}

@@ -1,0 +1,39 @@
+swarm:
+  name: competitive-market-analysis
+  process: HIERARCHICAL
+  managerAgent: manager
+  budget: {maxTokens: 100000, maxCostUsd: 5, onExceeded: HARD_STOP}
+  agents:
+    manager:
+      role: Program Manager
+      goal: Coordinate specialists and synthesize an executive report based only on their findings.
+    researcher:
+      role: Market Researcher
+      goal: Identify the players, trends and evidence gaps. Cite URLs for confirmed findings.
+      tools: [web_search]
+    analyst:
+      role: Data Analyst
+      goal: Produce a comparison matrix and SWOT analysis using the research.
+    strategist:
+      role: Strategy Consultant
+      goal: Prioritize recommendations and distinguish estimates from confirmed findings.
+    writer:
+      role: Executive Writer
+      goal: Present the evidence, recommendations, risks and limitations in Markdown.
+  tasks:
+    research:
+      description: "Search for sources on {{topic}}. Label findings [CONFIRMED] or [ESTIMATE]."
+      tools: [web_search]
+    compare:
+      agent: analyst
+      dependsOn: [research]
+      description: Compare the players on the available evidence and produce a SWOT analysis.
+    strategy:
+      agent: strategist
+      dependsOn: [compare]
+      description: Recommend priorities and timelines. Mark assumptions and quantify only where supported.
+    report:
+      agent: writer
+      dependsOn: [research, compare, strategy]
+      description: Write an executive report with the comparison matrix, roadmap, risks and sources.
+      outputFormat: MARKDOWN
