@@ -26,6 +26,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Discover tools by keyword in a 15-entry catalog | `cargo run --bin tool-search` |
 | Discover, load and invoke tools across conversation turns | `cargo run --bin deferred-tool-loading` |
 | Gather deployment decisions with option and freeform questions | `cargo run --bin ask-user-question` |
+| Develop an analysis over multiple turns and save its Markdown report | `cargo run --bin multi-turn-deep-reasoning -- "software engineering"` |
 | Run background research while the foreground agent works | `cargo run --bin background-tasks` |
 | Profile CSV, TSV, JSON or XML records and write business and outlier reports (defaults to sample data) | `cargo run --bin data-processing-pipeline -- data.csv` |
 | Simulate editorial approval with scored reviews, checkpoints and revisions | `cargo run --bin human-approval-gate -- "Enterprise AI"` |

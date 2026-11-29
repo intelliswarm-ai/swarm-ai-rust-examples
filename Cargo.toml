@@ -140,3 +140,7 @@ path = "data-processing-pipeline/main.rs"
 [[bin]]
 name = "background-tasks"
 path = "background-tasks/main.rs"
+
+[[bin]]
+name = "multi-turn-deep-reasoning"
+path = "multi-turn-deep-reasoning/main.rs"

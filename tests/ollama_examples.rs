@@ -1107,3 +1107,52 @@ fn json_and_xml_records_reach_the_report_and_outlier_stages() {
     }
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn multi_turn_research_compacts_old_findings_and_persists_report() {
+    let dir = std::env::temp_dir().join(format!("swarm-deep-research-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let first = format!(
+        "Original finding\n{}\n\nInvestigate accessibility <CONTINUE>",
+        "old detail ".repeat(50)
+    );
+    let mut replies = vec![
+        json!({"message":{"role":"assistant","content":first},"eval_count":4000,"done":true})
+            .to_string(),
+    ];
+    for i in 2..=4 {
+        replies.push(answer(&format!("Finding {i} <CONTINUE>")));
+    }
+    replies.push(json!({"message":{"role":"assistant","content":"","tool_calls":[{"function":{"name":"file_write","arguments":{"path":"output/multi-turn-report.md","content":"# Findings\nFinal synthesis."}}}]},"done":true}).to_string());
+    replies.push(answer("Report saved. <DONE>"));
+    let (requests, out) = run_with_args(
+        env!("CARGO_BIN_EXE_multi-turn-deep-reasoning"),
+        replies,
+        &dir,
+        None,
+        &["Public libraries"],
+    );
+    let last = requests[4]["messages"][1]["content"].as_str().unwrap();
+    for expected in [
+        "Public libraries",
+        "compacted",
+        "Original finding",
+        "Investigate accessibility",
+        "Finding 2",
+        "Finding 3",
+        "Finding 4",
+    ] {
+        assert!(last.contains(expected), "{expected} missing");
+    }
+    assert!(!last.contains("old detail"));
+    assert!(requests[3]["messages"][1]["content"]
+        .as_str()
+        .unwrap()
+        .contains("old detail"));
+    assert_eq!(out.trim(), "Report saved.");
+    assert_eq!(
+        fs::read_to_string(dir.join("output/multi-turn-report.md")).unwrap(),
+        "# Findings\nFinal synthesis."
+    );
+    fs::remove_dir_all(dir).unwrap();
+}
