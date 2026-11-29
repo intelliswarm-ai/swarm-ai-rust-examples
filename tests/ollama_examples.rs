@@ -686,3 +686,44 @@ fn multilingual_report_preserves_independent_regions_and_hands_all_outputs_to_re
     );
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn debate_judge_receives_three_complete_rounds_in_speaking_order() {
+    let arguments = [
+        "opening libraries case",
+        "first counterpoint",
+        "second libraries case",
+        "second counterpoint",
+        "final libraries case",
+        "final counterpoint",
+    ];
+    let mut responses: Vec<_> = arguments.iter().map(|text| answer(text)).collect();
+    responses.push(answer("WINNER: PROPONENT"));
+    let (requests, out) = run_with_args(
+        env!("CARGO_BIN_EXE_multi-agent-debate"),
+        responses,
+        &std::env::temp_dir(),
+        None,
+        &["Libraries should lend tools"],
+    );
+    assert_eq!(requests.len(), 7);
+    for (i, request) in requests.iter().enumerate() {
+        assert_eq!(request["stream"], true);
+        let prompt = request["messages"][1]["content"].as_str().unwrap();
+        assert!(prompt.contains("Libraries should lend tools"));
+        if i < 6 {
+            assert!(prompt.contains(&format!("Round {} of 3", i / 2 + 1)));
+        }
+        if i > 0 {
+            assert!(prompt.contains(arguments[i - 1]));
+        }
+    }
+    let judge = requests[6]["messages"][1]["content"].as_str().unwrap();
+    for text in [judge, out.as_str()] {
+        let mut rest = text;
+        for argument in arguments {
+            rest = rest.split_once(argument).unwrap().1;
+        }
+    }
+    assert!(out.ends_with("WINNER: PROPONENT\n"));
+}

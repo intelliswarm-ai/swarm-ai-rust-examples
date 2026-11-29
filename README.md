@@ -21,6 +21,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Inspect calculator and time calls in a typed transcript | `cargo run --bin typed-message-history` |
 | Route a support ticket to a specialist and escalate after quality review | `cargo run --bin customer-support-routing -- "My login stopped working"` |
 | Compare English, Spanish and French regional analyses in an English synthesis | `cargo run --bin multi-language-translation -- "climate policy"` |
+| Stream three rounds of debate and score the full transcript | `cargo run --bin multi-agent-debate -- "Libraries should lend tools"` |
 | Train and restore two approval buckets in a seeded offline simulation | `cargo run --bin bandit-learning` |
 | Learn from simulated policy approvals across runs | `cargo run --bin self-improving-plan-loop` |
 | Audit a simulated deployment and ask the replanner for recovery steps | `cargo run --bin evolving-plan-loop` |
