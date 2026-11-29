@@ -26,7 +26,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Discover tools by keyword in a 15-entry catalog | `cargo run --bin tool-search` |
 | Discover, load and invoke tools across conversation turns | `cargo run --bin deferred-tool-loading` |
 | Gather deployment decisions with option and freeform questions | `cargo run --bin ask-user-question` |
-| Profile CSV or TSV data and write business and outlier reports (defaults to sample data) | `cargo run --bin data-processing-pipeline -- data.csv` |
+| Profile CSV, TSV, JSON or XML records and write business and outlier reports (defaults to sample data) | `cargo run --bin data-processing-pipeline -- data.csv` |
 | Simulate editorial approval with scored reviews, checkpoints and revisions | `cargo run --bin human-approval-gate -- "Enterprise AI"` |
 | Route slash commands and ordinary chat | `cargo run --bin slash-commands` (or append `-- "/help"` for offline help) |
 | Write, score and review an article | `cargo run --bin unit-testing-agents-with-mocks -- "cloud architecture"` |
@@ -89,3 +89,5 @@ the accumulated debate log after three rounds. The support routing graph is
 available through the same command with a ticket and
 `customer-support-routing/workflow.yaml`. Each node's `writes` mapping sends
 its `$output` or a literal value to the named state channel.
+
+The data-processing pipeline accepts JSON arrays of objects, a single object, or an object containing one record array. For XML, use a root containing rows of the same element type. Child elements become columns, and row attributes use an `@` prefix. Missing fields are counted as empty cells.

@@ -1062,3 +1062,48 @@ fn data_pipeline_uses_sample_statistics_and_writes_both_reports() {
     );
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn json_and_xml_records_reach_the_report_and_outlier_stages() {
+    let dir = std::env::temp_dir().join(format!("swarm-records-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    for (name, source) in [
+        ("sales.json", r#"[{"sales":12},{"sales":18}]"#),
+        (
+            "sales.xml",
+            "<orders><order><sales>12</sales></order><order><sales>18</sales></order></orders>",
+        ),
+    ] {
+        fs::write(dir.join(name), source).unwrap();
+        let call = json!({"message":{"role":"assistant","content":"","tool_calls":[{"function":{"name":"csv_analysis","arguments":{"operation":"stats","column":"sales"}}}]},"done":true});
+        let (requests, _) = run_with_args(
+            env!("CARGO_BIN_EXE_data-processing-pipeline"),
+            vec![
+                call.to_string(),
+                answer("Two sales"),
+                answer("Average 15"),
+                answer("Report: average 15"),
+                answer("Outliers: 12 and 18"),
+            ],
+            &dir,
+            None,
+            &[name],
+        );
+        let stats: Value = serde_json::from_str(
+            requests[1]["messages"].as_array().unwrap().last().unwrap()["content"]
+                .as_str()
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(stats["numeric"]["mean"], 15.0);
+        assert!(requests[3]["messages"].to_string().contains("Average 15"));
+        assert!(requests[4]["messages"]
+            .to_string()
+            .contains("Report: average 15"));
+        assert_eq!(
+            fs::read_to_string(dir.join("output/data_pipeline_outliers.md")).unwrap(),
+            "Outliers: 12 and 18"
+        );
+    }
+    fs::remove_dir_all(dir).unwrap();
+}
