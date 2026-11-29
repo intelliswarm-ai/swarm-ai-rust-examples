@@ -3,6 +3,7 @@ use swarm_ai::{
     memory::{AgentMemory, InMemoryMemory},
     redis_memory::RedisMemory,
     session_index::{SessionIndex, Turn},
+    sqlite_memory::SqliteMemory,
 };
 use swarm_ai_rust_examples::ollama;
 fn main() -> Result<(), String> {
@@ -18,7 +19,10 @@ fn main() -> Result<(), String> {
         Ok(url) => {
             Box::new(RedisMemory::new(&url, 10_000.try_into().unwrap()).map_err(|e| e.to_string())?)
         }
-        Err(std::env::VarError::NotPresent) => Box::new(InMemoryMemory::default()),
+        Err(std::env::VarError::NotPresent) => match std::env::var_os("SWARM_MEMORY_DB") {
+            Some(path) => Box::new(SqliteMemory::open(path)?),
+            None => Box::new(InMemoryMemory::default()),
+        },
         Err(e) => return Err(e.to_string()),
     };
     for (id, role, task) in [

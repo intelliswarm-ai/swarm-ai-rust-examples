@@ -44,3 +44,8 @@ The agents can use the `session_search` tool to recall ranked excerpts across ru
 Set `SWARM_REDIS_URL` to a Redis connection URL to persist the conversation
 example's shared agent memory across runs. It uses the Java backend's
 `swarmai:memory:global` and per-agent sorted sets.
+
+For local relational agent memory, set `SWARM_MEMORY_DB` to a SQLite file.
+The example creates the table on the first run and recalls earlier findings
+on later runs. If both memory backends are configured, `SWARM_REDIS_URL` takes
+precedence. `SWARM_SESSION_DB` independently controls transcript archiving.
