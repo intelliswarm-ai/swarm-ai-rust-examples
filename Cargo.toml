@@ -5,6 +5,7 @@ edition = "2021"
 publish = false
 
 [dependencies]
+jiff = "0.2"
 swarm-ai = { path = "../swarm-ai-rust" }
 serde_json = "1"
 serde = { version = "1", features = ["derive"] }
@@ -82,3 +83,7 @@ path = "task-list/main.rs"
 [[bin]]
 name = "wait-for-signal"
 path = "wait-for-signal/main.rs"
+
+[[bin]]
+name = "typed-message-history"
+path = "typed-message-history/main.rs"

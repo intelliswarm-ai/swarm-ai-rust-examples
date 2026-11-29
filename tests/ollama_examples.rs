@@ -513,3 +513,21 @@ fn canary_signal_resumes_model_with_external_metrics() {
     );
     assert!(out.contains("Completed 1 wait; dropped signals: 0"));
 }
+
+#[test]
+fn typed_history_records_failed_calculation_and_successful_clock() {
+    let call=json!({"done":true,"message":{"content":"","tool_calls":[{"function":{"name":"calculator","arguments":{"expression":"1/0"}}},{"function":{"name":"current_time","arguments":{"zone":"Asia/Tokyo"}}}]}}).to_string();
+    let (requests, out) = run(
+        env!("CARGO_BIN_EXE_typed-message-history"),
+        vec![call, answer("The calculation failed. Tokyo is UTC+9.")],
+        &std::env::temp_dir(),
+    );
+    assert!(out.contains("[tool_err]"));
+    assert!(out.contains("calculator calls: 1, errors: 1"));
+    assert!(
+        requests[1]["messages"].as_array().unwrap().last().unwrap()["content"]
+            .as_str()
+            .unwrap()
+            .ends_with("+09:00")
+    );
+}

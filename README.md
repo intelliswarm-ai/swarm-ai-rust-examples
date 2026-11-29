@@ -18,6 +18,7 @@ Start an Ollama server and set `OLLAMA_MODEL` to an installed model. Tool callin
 | Extract an invoice, nested customer address and order lines into Rust structs | `cargo run --bin typed-structured-output` |
 | Create and complete a live task checklist through model tool calls | `cargo run --bin task-list -- "Plan a release"` |
 | Wait for external canary metrics and resume the model with the payload | `cargo run --bin wait-for-signal` |
+| Inspect calculator and time calls in a typed transcript | `cargo run --bin typed-message-history` |
 | Train and restore two approval buckets in a seeded offline simulation | `cargo run --bin bandit-learning` |
 | Learn from simulated policy approvals across runs | `cargo run --bin self-improving-plan-loop` |
 | Audit a simulated deployment and ask the replanner for recovery steps | `cargo run --bin evolving-plan-loop` |
