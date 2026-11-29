@@ -66,3 +66,7 @@ path = "quickstart-template/main.rs"
 [[bin]]
 name = "bandit-learning"
 path = "bandit-learning/main.rs"
+
+[[bin]]
+name = "self-improving-plan-loop"
+path = "self-improving-plan-loop/main.rs"
